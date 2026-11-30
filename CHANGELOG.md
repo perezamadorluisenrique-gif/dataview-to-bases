@@ -4,6 +4,10 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.4.0
+
+- Group totals, notes linked from a note, daily notes and month starts convert: sum, average, min, max and length of a GROUP BY become Bases summaries, FROM incoming() and outgoing(), file.day, and date(som), date(soy), date(eom), date(eoy).
+
 ## 0.3.0
 
 - Many more queries convert: `regextest`, `regexmatch`, `regexreplace`, `substring`, `truncate`, `padleft`, `padright`, `trunc`, `sum`, `average`, `min` and `max` of a list, `map`, `filter`, `any`, `all`, `none` with lambdas (`(h) => h > 8`), `nonnull`, and `typeof(x) = "…"`. Each one is exact or reported as partly with the reason; `sum`, `min` and `max` of a list need Obsidian 1.11.
