@@ -38,7 +38,6 @@ const FILE_FIELDS: Record<string, string> = {
 const FILE_UNSUPPORTED: Record<string, string> = {
   tasks: 'file.tasks has no equivalent in Bases',
   lists: 'file.lists has no equivalent in Bases',
-  day: 'file.day (the date in the note title) has no equivalent in Bases',
   starred: 'file.starred has no equivalent in Bases',
 };
 
@@ -178,6 +177,16 @@ function dateWord(w: string, ctx: Ctx): string {
     case 'now': return 'now()';
     case 'tomorrow': return 'today() + "1 day"';
     case 'yesterday': return 'today() - "1 day"';
+    case 'som': return 'date(today().format("YYYY-MM-01"))';
+    case 'soy': return 'date(today().format("YYYY-01-01"))';
+    case 'eom':
+      ctx.warn('date(eom) is the last day at 00:00 in Bases; Dataview gives its last millisecond, so a value later in that day is left out');
+      return '(date(today().format("YYYY-MM-01")) + "1 month" - "1 day")';
+    case 'eoy':
+      ctx.warn('date(eoy) is the last day at 00:00 in Bases; Dataview gives its last millisecond, so a value later in that day is left out');
+      return '(date(today().format("YYYY-01-01")) + "1 year" - "1 day")';
+    case 'sow':
+    case 'eow': return ctx.fail(`date(${w}) has no equivalent in Bases (the start of the week depends on the locale)`);
     default: return ctx.fail(`date(${w}) has no equivalent in Bases`);
   }
 }
@@ -219,6 +228,10 @@ function fieldFrom(root: string, path: string[], ctx: Ctx): string {
   if (low === 'file') {
     if (path.length === 0) return 'file';
     const [first, ...rest] = path;
+    if (first === 'day') {
+      ctx.warn('file.day becomes the first ten characters of the note title read as a date (2024-05-01 Meeting works); Dataview also reads 20240501 and a date property');
+      return rest.length ? `date(file.basename.slice(0, 10)).${rest.join('.')}` : 'date(file.basename.slice(0, 10))';
+    }
     if (FILE_UNSUPPORTED[first]) return ctx.fail(FILE_UNSUPPORTED[first]);
     const mapped = FILE_FIELDS[first];
     if (!mapped) return ctx.fail(`file.${first} is not a Dataview field`);
@@ -548,7 +561,14 @@ function sourceFilter(s: Source, ctx: Ctx): Filter | undefined {
       const target = s.v.split('|')[0].split('#')[0];
       return target === '' ? 'file.hasLink(this.file)' : `file.hasLink(${q(target)})`;
     }
-    case 'other': return ctx.fail(`the source ${s.v} has no equivalent in Bases`);
+    case 'other': {
+      const m = /^(incoming|outgoing)\(\s*\[\[([^\]]*)\]\]\s*\)$/i.exec(s.v);
+      if (!m) return ctx.fail(`the source ${s.v} has no equivalent in Bases`);
+      const target = m[2].split('|')[0].split('#')[0];
+      if (m[1].toLowerCase() === 'incoming') return target === '' ? 'file.hasLink(this.file)' : `file.hasLink(${q(target)})`;
+      ctx.warn('outgoing() becomes a test that the other note links to this one; check the result in your vault');
+      return target === '' ? 'this.file.hasLink(file)' : `link(${q(target)}).asFile().hasLink(file)`;
+    }
     case 'not': {
       const inner = sourceFilter(s.e, ctx);
       return inner === undefined ? ctx.fail('a negated source that matches every note') : { not: [inner] };
@@ -570,6 +590,22 @@ export interface ConvertOptions {
   inlineFields?: Set<string>;
   /** The Obsidian version in use (`apiVersion`): a function its Bases lacks is reported instead of written. Unset: the newest. */
   appVersion?: string;
+}
+
+const AGGREGATES: Record<string, string> = { sum: 'Sum', average: 'Average', min: 'Min', max: 'Max' };
+
+/** A whole column that is sum/average/min/max of one field of the rows of a group, or length(rows). */
+function groupAggregate(e: Expr, ctx: Ctx): { fn: string; prop?: string; summary: string } | undefined {
+  if (!ctx.grouped || e.k !== 'call' || e.args.length !== 1) return undefined;
+  const fn = e.fn.toLowerCase();
+  const f = flatten(e.args[0]);
+  if (!f || f.root.toLowerCase() !== 'rows') return undefined;
+  if (fn === 'length' && f.path.length === 0) return { fn, summary: 'Filled' };
+  const summary = AGGREGATES[fn];
+  if (!summary || f.path.length === 0) return undefined;
+  const prop = fieldFrom(f.path[0], f.path.slice(1), ctx);
+  if (!/^(note\.[A-Za-z_][A-Za-z0-9_]*|file\.[a-z]+)$/.test(prop)) return undefined;
+  return { fn, prop, summary };
 }
 
 export function convertQuery(src: string, opts: ConvertOptions = {}): Conversion {
@@ -608,6 +644,7 @@ export function convertQuery(src: string, opts: ConvertOptions = {}): Conversion
     if (display) properties[prop] = { displayName: display };
   };
   const order: string[] = [];
+  const summaries: Record<string, Yaml> = {};
 
   const columnProp = (e: Expr, text: string): string => {
     const f = flatten(e);
@@ -625,6 +662,21 @@ export function convertQuery(src: string, opts: ConvertOptions = {}): Conversion
   }
   const cols = query.columns.length || query.type === 'TABLE' || query.type === 'LIST' ? query.columns : [];
   for (const c of cols) {
+    const agg = groupAggregate(c.expr, ctx);
+    if (agg) {
+      if (agg.prop === undefined) {
+        // length(rows): Bases counts the notes of a group with a Filled summary on the file name
+        summaries['file.name'] = agg.summary;
+        if (!order.includes('file.name')) order.push('file.name');
+        ctx.warn('The count of a group (length(rows)) shows as a summary under the File column of each group');
+        continue;
+      }
+      summaries[agg.prop] = agg.summary;
+      if (!order.includes(agg.prop)) order.push(agg.prop);
+      if (c.alias) setName(agg.prop, c.alias);
+      ctx.warn(`${agg.fn}() over a group becomes the ${agg.summary} summary of the column; Bases still lists each note and puts the result below them`);
+      continue;
+    }
     const prop = columnProp(c.expr, c.text);
     if (!order.includes(prop)) order.push(prop);
     if (c.alias) setName(prop, c.alias);
@@ -652,6 +704,7 @@ export function convertQuery(src: string, opts: ConvertOptions = {}): Conversion
     view.sort = query.sort.map((s) => ({ property: sortProp(s.expr), direction: s.dir }));
   }
   view.order = order;
+  if (Object.keys(summaries).length) view.summaries = summaries;
 
   if (ctx.reasons.length) return { ...base, reasons: ctx.reasons };
 

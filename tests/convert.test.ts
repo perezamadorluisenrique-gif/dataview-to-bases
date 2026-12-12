@@ -191,12 +191,12 @@ const NOT_CONVERTIBLE: Array<[string, RegExp]> = [
   ['CALENDAR file.cday', /CALENDAR/],
   ['TABLE a FROM #x FLATTEN tags', /FLATTEN/],
   ['TABLE upper(a) FROM #x', /upper\(\)/],
-  ['TABLE sum(rows.a) FROM #x GROUP BY b', /sum\(\)/],
+  ['TABLE sum(rows.a) * 2 FROM #x GROUP BY b', /sum\(\)/],
   ['TABLE regexmatch(pat, b) FROM #x', /regexmatch\(\) with a pattern that is not written/],
   ['TABLE regextest("a(", b) FROM #x', /not a valid regular expression/],
-  ['LIST FROM outgoing([[A]])', /outgoing/],
+  ['LIST FROM outgoing("A")', /outgoing/],
   ['LIST FROM csv("a.csv")', /csv/],
-  ['TABLE length(rows) FROM #x GROUP BY b', /rows/],
+  ['TABLE length(rows) + 1 FROM #x GROUP BY b', /rows/],
   ['LIST FROM #x LIMIT n', /LIMIT/],
   ['LIST FROM #x WHERE date(sow) < due', /sow/],
   ['LIST FROM #x WHERE contains(file.tags, tagvar)', /file\.tags/],
@@ -226,4 +226,44 @@ test('comparing a field with a number warns that empty values behave differently
   assert.equal(convertQuery('LIST FROM "A" WHERE 4 < rating').status, 'full');
   // file fields always have a value
   assert.equal(convertQuery('LIST FROM "A" WHERE file.size < 100').status, 'full');
+});
+
+test('GROUP BY with sum/average/min/max/length(rows) becomes Bases summaries', () => {
+  const c = convertQuery('TABLE min(rows.rating) AS Low, sum(rows.pages) AS Pages, length(rows) AS n FROM "Books" GROUP BY genre');
+  assert.equal(c.status, 'partly');
+  const y = c.yaml ?? '';
+  assert.match(y, /groupBy:\n\s+property: note\.genre/);
+  assert.match(y, /summaries:\n\s+note\.rating: Min\n\s+note\.pages: Sum\n\s+file\.name: Filled/);
+  assert.match(y, /- note\.rating\n\s+- note\.pages/);
+  assert.match(c.warnings.join(' '), /still lists each note/);
+  assert.match(yaml('TABLE average(rows.file.size) FROM "Books" GROUP BY file.folder'), /file\.size: Average/);
+  // an aggregate inside a bigger expression still has no equivalent
+  assert.equal(convertQuery('TABLE sum(rows.pages) * 2 FROM "Books" GROUP BY genre').status, 'none');
+  assert.equal(convertQuery('TABLE sum(map(rows, (r) => r.pages)) FROM "Books" GROUP BY genre').status, 'none');
+});
+
+test('incoming() and outgoing() sources', () => {
+  assert.match(yaml('LIST FROM incoming([[Index]])'), /file\.hasLink\("Index"\)/);
+  assert.match(yaml('LIST FROM incoming([[]])'), /file\.hasLink\(this\.file\)/);
+  const c = convertQuery('LIST FROM outgoing([[Index#Top]])');
+  assert.equal(c.status, 'partly');
+  assert.match(c.yaml ?? '', /link\("Index"\)\.asFile\(\)\.hasLink\(file\)/);
+  assert.equal(convertQuery('LIST FROM csv("x.csv")').status, 'none');
+});
+
+test('file.day reads the date at the start of the note title', () => {
+  const c = convertQuery('LIST FROM "Daily" WHERE file.day >= date(today) - dur(7 days)');
+  assert.equal(c.status, 'partly');
+  assert.match(c.yaml ?? '', /date\(file\.basename\.slice\(0, 10\)\) >= today\(\) - "7 days"/);
+  assert.match(c.warnings.join(' '), /first ten characters/);
+});
+
+test('date(som), date(soy), date(eom), date(eoy); the week start stays unsupported', () => {
+  assert.match(yaml('LIST FROM #x WHERE due >= date(som)'), /note\.due >= date\(today\(\)\.format\("YYYY-MM-01"\)\)/);
+  assert.match(yaml('LIST FROM #x WHERE due >= date(soy)'), /date\(today\(\)\.format\("YYYY-01-01"\)\)/);
+  const eom = convertQuery('LIST FROM #x WHERE due <= date(eom)');
+  assert.equal(eom.status, 'partly');
+  assert.match(eom.yaml ?? '', /"1 month" - "1 day"/);
+  assert.match(convertQuery('LIST FROM #x WHERE due <= date(eoy)').yaml ?? '', /"1 year" - "1 day"/);
+  assert.equal(convertQuery('LIST FROM #x WHERE due >= date(sow)').status, 'none');
 });
