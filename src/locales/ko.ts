@@ -1,0 +1,76 @@
+import type { Messages } from '../i18n.ts';
+
+const ko: Messages = {
+  'command.convertAtCursor': '커서 위치의 Dataview 쿼리를 Bases로 변환',
+  'command.convertAll': '이 노트의 모든 Dataview 쿼리 변환',
+  'command.scanVault': '보관함에서 Dataview 쿼리 검색',
+  'command.moveNote': '이 노트의 인라인 필드를 속성으로 이동',
+  'command.moveVault': '보관함의 인라인 필드를 속성으로 이동…',
+  'command.undoMove': '마지막 인라인 필드 이동 실행 취소',
+
+  'unit.field.one': '필드 {count}개',
+  'unit.field.other': '필드 {count}개',
+  'unit.property.one': '속성 {count}개',
+  'unit.property.other': '속성 {count}개',
+  'unit.note.one': '노트 {count}개',
+  'unit.note.other': '노트 {count}개',
+  'unit.conflict.one': '충돌 {count}개',
+  'unit.conflict.other': '충돌 {count}개',
+
+  'move.none': '이 노트에는 인라인 필드가 없습니다.',
+  'move.noneMovable': '이동할 수 있는 인라인 필드가 없습니다({reason}).',
+  'move.done': '{fields}를 속성으로 이동했습니다.',
+  'move.conflicts.one': '노트에 이미 다른 값이 있어 속성 {count}개는 그대로 두었습니다({names}).',
+  'move.conflicts.other': '노트에 이미 다른 값이 있어 속성 {count}개는 그대로 두었습니다({names}).',
+  'move.changed': '업데이트하는 동안 노트가 바뀌어서 필드를 본문에 그대로 두었습니다.',
+  'move.undoHint': '되돌리려면 "{command}"을(를) 실행하세요.',
+
+  'vault.none': '보관함에서 인라인 필드를 찾지 못했습니다.',
+  'vault.moved': '{notes}에서 {props}를 이동했습니다.',
+  'vault.conflicts': '{conflicts}는 그대로 두었습니다.',
+  'vault.errors': '{notes}를 완전히 업데이트하지 못했습니다.',
+
+  'undo.none': '실행 취소할 이동이 없습니다.',
+  'undo.restored': '{notes}를 복원했습니다.',
+  'undo.edited.one': '노트 {count}개는 그 뒤에 편집되어 그대로 두었습니다.',
+  'undo.edited.other': '노트 {count}개는 그 뒤에 편집되어 그대로 두었습니다.',
+  'undo.missing.one': '노트 {count}개가 삭제되었거나 이름이 바뀌었습니다.',
+  'undo.missing.other': '노트 {count}개가 삭제되었거나 이름이 바뀌었습니다.',
+
+  'convert.noCursor': '커서가 Dataview 쿼리 안에 있지 않습니다.',
+  'convert.noQueries': '이 노트에는 Dataview 쿼리가 없습니다.',
+  'convert.converted': 'Bases로 변환했습니다.',
+  'convert.notConverted': '변환하지 않음: {reasons}.',
+  'convert.whatToDo': '해결 방법: {advice}.',
+  'convert.summary': '쿼리 {total}개 중 {done}개를 변환했습니다.',
+  'convert.skipped': '{count}개는 변경하지 않았습니다(첫 번째 이유: {reason}). 자세한 내용은 보관함 검색을 실행하세요.',
+  'scan.done': '노트 {count}개를 검색했습니다. 보고서: {path}',
+
+  'hint.line': '전환하기 전에 Dataview to Bases Pro가 변환된 각 쿼리를 Dataview와 Bases 양쪽에서 실행해 결과가 다른 쿼리를 알려 주고, 섞인 속성 유형도 고쳐 줍니다.',
+  'hint.more': '자세히 보기',
+  'hint.off': '다시 표시 안 함',
+
+  'modal.title': '인라인 필드를 속성으로 이동',
+  'modal.found.one': '노트 {count}개에 인라인 필드가 있습니다.',
+  'modal.found.other': '노트 {count}개에 인라인 필드가 있습니다.',
+  'modal.addable': '추가할 수 있는 항목: {props}. 아무것도 덮어쓰지 않으며 나중에 이동을 되돌릴 수 있습니다.',
+  'modal.showing': '처음 {count}개 노트를 표시하고 있습니다. 나머지는 이번 작업 후에 명령을 다시 실행하면 볼 수 있습니다.',
+  'modal.fieldsStay': '문장 안의 필드는 항상 본문에 남습니다.',
+  'modal.apply': '{notes}의 필드 이동',
+  'modal.cancel': '취소',
+  'row.line': '{lines}번째 줄',
+  'row.same': '{property}: 이미 이 값이 있습니다({at})',
+  'row.conflict': '{property}: {value} 대신 {existing}을(를) 유지했습니다. 본문에 남겨 둠({at})',
+  'row.skipped': '{key}:: 건너뜀, {reason}({line}번째 줄)',
+
+  'settings.keepOriginal.name': '원래 쿼리 유지',
+  'settings.keepOriginal.desc': 'Dataview 쿼리를 새 블록 아래에, 편집할 때만 보이는 주석 안에 남겨 둡니다.',
+  'settings.removeFields.name': '본문에서 필드 제거',
+  'settings.removeFields.desc': '인라인 필드를 속성으로 옮길 때 "status:: done" 같은 줄을 노트에서 제거합니다. 문장 안의 필드(예: [status:: done])는 항상 본문에 남으며 복사만 됩니다.',
+  'settings.proHints.name': 'Pro 팁 표시',
+  'settings.proHints.desc': '도움이 될 만한 곳에서 가끔 Dataview to Bases Pro(유료)에 대한 한 줄을 표시하며, 장소마다 14일에 한 번까지입니다. 고정된 문구이며 네트워크 사용과 추적이 없습니다.',
+  'settings.reportPath.name': '보고서 노트',
+  'settings.reportPath.desc': '보관함 검색이 보고서를 쓰는 위치입니다. 검색할 때마다 노트가 교체됩니다.',
+};
+
+export default ko;

@@ -9,6 +9,7 @@ import { moreDefinitions, renderMore } from './src/more-link.ts';
 import { HINT_DEFAULTS, cleanHintSettings, hintDue, hintUrl, hintsOff, markHintShown, renderHint } from './src/pro-hint.ts';
 import type { HintSettings } from './src/pro-hint.ts';
 import { leftSomeBehind } from './src/pro-tip.ts';
+import { t as tr } from './src/i18n.ts';
 
 interface Settings extends HintSettings {
   keepOriginal: boolean;
@@ -51,7 +52,10 @@ interface Candidate {
   plan: Plan;
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+type Unit = 'field' | 'property' | 'note' | 'conflict';
+
+/** "3 fields", "1 note": the unit and its plural come from the catalog. */
+const count = (n: number, unit: Unit) => tr(`unit.${unit}.${n === 1 ? 'one' : 'other'}`, { count: n });
 
 function isLastMove(v: unknown): v is LastMove {
   const notes = (v as LastMove | undefined)?.notes;
@@ -77,7 +81,7 @@ export default class DataviewToBases extends Plugin {
 
     this.addCommand({
       id: 'convert-at-cursor',
-      name: 'Convert Dataview query at cursor to Bases',
+      name: tr('command.convertAtCursor'),
       icon: 'arrow-right-left',
       editorCallback: (editor: Editor) => {
         void this.convert(editor, true);
@@ -85,7 +89,7 @@ export default class DataviewToBases extends Plugin {
     });
     this.addCommand({
       id: 'convert-all',
-      name: 'Convert all Dataview queries in this note',
+      name: tr('command.convertAll'),
       icon: 'list-restart',
       editorCallback: (editor: Editor) => {
         void this.convert(editor, false);
@@ -93,7 +97,7 @@ export default class DataviewToBases extends Plugin {
     });
     this.addCommand({
       id: 'scan-vault',
-      name: 'Scan vault for Dataview queries',
+      name: tr('command.scanVault'),
       icon: 'scan-search',
       callback: () => {
         void this.scanVault();
@@ -102,7 +106,7 @@ export default class DataviewToBases extends Plugin {
 
     this.addCommand({
       id: 'move-fields-note',
-      name: 'Move inline fields to properties in this note',
+      name: tr('command.moveNote'),
       icon: 'file-input',
       editorCheckCallback: (checking: boolean, _editor: Editor, ctx: MarkdownView | MarkdownFileInfo) => {
         if (!ctx.file) return false;
@@ -112,7 +116,7 @@ export default class DataviewToBases extends Plugin {
     });
     this.addCommand({
       id: 'move-fields-vault',
-      name: 'Move inline fields to properties in the vault…',
+      name: tr('command.moveVault'),
       icon: 'files',
       callback: () => {
         void this.moveInVault();
@@ -120,7 +124,7 @@ export default class DataviewToBases extends Plugin {
     });
     this.addCommand({
       id: 'undo-move-fields',
-      name: 'Undo the last move of inline fields',
+      name: tr('command.undoMove'),
       icon: 'undo-2',
       callback: () => {
         void this.undoMove();
@@ -158,7 +162,7 @@ export default class DataviewToBases extends Plugin {
           return out;
         });
         if (gone) result.removed = sources.length;
-        else result.error = 'The note changed while it was being updated, so the fields were left in the text.';
+        else result.error = tr('move.changed');
       }
     } catch (e) {
       result.error = e instanceof Error ? e.message : String(e);
@@ -183,16 +187,16 @@ export default class DataviewToBases extends Plugin {
     const p = result.plan;
     const found = p.moves.length + p.same.length + p.conflicts.length;
     if (!found) {
-      new Notice(p.skipped.length ? `No inline field could be moved (${p.skipped[0].reason}).` : 'No inline fields in this note.');
+      new Notice(p.skipped.length ? tr('move.noneMovable', { reason: p.skipped[0].reason }) : tr('move.none'));
       return;
     }
     const done = p.moves.length;
-    const parts = [`Moved ${plural(done, 'field', 'fields')} to properties.`];
+    const parts = [tr('move.done', { fields: count(done, 'field') })];
     if (p.conflicts.length) {
-      parts.push(`${plural(p.conflicts.length, 'property was', 'properties were')} left alone because the note already has a different value (${p.conflicts.map((c) => c.property).join(', ')}).`);
+      parts.push(tr(p.conflicts.length === 1 ? 'move.conflicts.one' : 'move.conflicts.other', { count: p.conflicts.length, names: p.conflicts.map((c) => c.property).join(', ') }));
     }
     if (result.error) parts.push(result.error);
-    if (saved) parts.push('Run "Undo the last move of inline fields" to revert.');
+    if (saved) parts.push(tr('move.undoHint', { command: tr('command.undoMove') }));
     new Notice(parts.join(' '), 10000);
   }
 
@@ -207,7 +211,7 @@ export default class DataviewToBases extends Plugin {
     }
     found.sort((a, b) => a.file.path.localeCompare(b.file.path));
     if (!found.length) {
-      new Notice('No inline fields found in the vault.');
+      new Notice(tr('vault.none'));
       return;
     }
     new MoveFieldsModal(this.app, this, found, (files) => {
@@ -230,10 +234,10 @@ export default class DataviewToBases extends Plugin {
       if (result.error) errors++;
     }
     await this.remember(saved);
-    const parts = [`Moved ${plural(fields, 'property', 'properties')} in ${plural(notes, 'note', 'notes')}.`];
-    if (left) parts.push(`${plural(left, 'conflict', 'conflicts')} left alone.`);
-    if (errors) parts.push(`${plural(errors, 'note', 'notes')} could not be fully updated.`);
-    if (saved.length) parts.push('Run "Undo the last move of inline fields" to revert.');
+    const parts = [tr('vault.moved', { props: count(fields, 'property'), notes: count(notes, 'note') })];
+    if (left) parts.push(tr('vault.conflicts', { conflicts: count(left, 'conflict') }));
+    if (errors) parts.push(tr('vault.errors', { notes: count(errors, 'note') }));
+    if (saved.length) parts.push(tr('move.undoHint', { command: tr('command.undoMove') }));
     new Notice(parts.join(' '), 10000);
   }
 
@@ -241,7 +245,7 @@ export default class DataviewToBases extends Plugin {
   private async undoMove() {
     const last = this.lastMove;
     if (!last) {
-      new Notice('There is no move to undo.');
+      new Notice(tr('undo.none'));
       return;
     }
     let restored = 0;
@@ -264,9 +268,9 @@ export default class DataviewToBases extends Plugin {
     }
     this.lastMove = undefined;
     await this.saveSettings();
-    const parts = [`Restored ${plural(restored, 'note', 'notes')}.`];
-    if (edited) parts.push(`${plural(edited, 'note was', 'notes were')} edited since and left as they are.`);
-    if (missing) parts.push(`${plural(missing, 'note is', 'notes are')} gone or renamed.`);
+    const parts = [tr('undo.restored', { notes: count(restored, 'note') })];
+    if (edited) parts.push(tr(edited === 1 ? 'undo.edited.one' : 'undo.edited.other', { count: edited }));
+    if (missing) parts.push(tr(missing === 1 ? 'undo.missing.one' : 'undo.missing.other', { count: missing }));
     new Notice(parts.join(' '), 8000);
   }
 
@@ -300,9 +304,9 @@ export default class DataviewToBases extends Plugin {
     renderHint(
       box,
       {
-        line: 'Before you switch, Dataview to Bases Pro runs each converted query in both Dataview and Bases and lists the ones that differ, and fixes mixed property types.',
-        more: 'Learn more',
-        off: "Don't show again",
+        line: tr('hint.line'),
+        more: tr('hint.more'),
+        off: tr('hint.off'),
       },
       hintUrl('dataview-to-bases', 'db-report'),
       async () => {
@@ -320,7 +324,7 @@ export default class DataviewToBases extends Plugin {
     const cursor = editor.getCursor('from').line;
     const edits = planEdits(text, this.settings.keepOriginal, atCursor ? (b) => cursor >= b.start && cursor <= b.end : undefined, { inlineFields, appVersion: apiVersion });
     if (!edits.length) {
-      new Notice(atCursor ? 'The cursor is not inside a Dataview query.' : 'No Dataview queries in this note.');
+      new Notice(atCursor ? tr('convert.noCursor') : tr('convert.noQueries'));
       return;
     }
     const todo = edits.filter((e): e is Edit & { lines: string[] } => e.lines !== undefined);
@@ -340,8 +344,8 @@ export default class DataviewToBases extends Plugin {
       const only = edits[0];
       this.result(
         only.lines
-          ? `Converted to Bases.${only.conversion.warnings.length ? ' ' + only.conversion.warnings.join(' ') : ''}`
-          : `Not converted: ${only.conversion.reasons.join('; ')}.${only.conversion.advice?.length ? ` What to do: ${only.conversion.advice[0]}.` : ''}`,
+          ? `${tr('convert.converted')}${only.conversion.warnings.length ? ' ' + only.conversion.warnings.join(' ') : ''}`
+          : `${tr('convert.notConverted', { reasons: only.conversion.reasons.join('; ') })}${only.conversion.advice?.length ? ' ' + tr('convert.whatToDo', { advice: only.conversion.advice[0] }) : ''}`,
         only.lines ? 6000 : 10000,
         [only.conversion.status],
       );
@@ -349,8 +353,8 @@ export default class DataviewToBases extends Plugin {
     }
     const first = skipped[0]?.conversion.reasons[0];
     this.result(
-      `Converted ${todo.length} of ${edits.length} queries.` +
-        (skipped.length ? ` ${skipped.length} left unchanged (first reason: ${first}). Run the vault scan for details.` : ''),
+      tr('convert.summary', { done: todo.length, total: edits.length }) +
+        (skipped.length ? ' ' + tr('convert.skipped', { count: skipped.length, reason: first ?? '' }) : ''),
       8000,
       edits.map((e) => e.conversion.status),
     );
@@ -379,7 +383,7 @@ export default class DataviewToBases extends Plugin {
       file = await this.app.vault.create(path, report);
     }
     await this.app.workspace.getLeaf(false).openFile(file);
-    this.result(`Scanned ${files.length} notes. Report: ${path}`, 8000, scans.reduce<Array<'full' | 'partly' | 'none'>>((all, x) => all.concat(x.entries.map((e) => e.status)), []));
+    this.result(tr('scan.done', { count: files.length, path }), 8000, scans.reduce<Array<'full' | 'partly' | 'none'>>((all, x) => all.concat(x.entries.map((e) => e.status)), []));
   }
 
   async loadSettings() {
@@ -395,24 +399,12 @@ export default class DataviewToBases extends Plugin {
 }
 
 /** Names and descriptions shared by the 1.13+ declarative tab and the older `display()`. */
-const TEXT = {
-  keepOriginal: {
-    name: 'Keep the original query',
-    desc: 'Leave the Dataview query under the new block, inside a comment that only shows while editing.',
-  },
-  removeFields: {
-    name: 'Remove the fields from the text',
-    desc: 'When moving inline fields to properties, take lines like "status:: done" out of the note. Fields inside a sentence, like [status:: done], always stay in the text and are only copied.',
-  },
-  proHints: {
-    name: 'Show Pro tips',
-    desc: 'Now and then, one line about Dataview to Bases Pro (paid) right where it would help, at most once every 14 days per place. Fixed text: no network, no tracking.',
-  },
-  reportPath: {
-    name: 'Report note',
-    desc: 'Where the vault scan writes its report. The note is replaced on every scan.',
-  },
-};
+const text = () => ({
+  keepOriginal: { name: tr('settings.keepOriginal.name'), desc: tr('settings.keepOriginal.desc') },
+  removeFields: { name: tr('settings.removeFields.name'), desc: tr('settings.removeFields.desc') },
+  proHints: { name: tr('settings.proHints.name'), desc: tr('settings.proHints.desc') },
+  reportPath: { name: tr('settings.reportPath.name'), desc: tr('settings.reportPath.desc') },
+});
 
 class DataviewToBasesSettingTab extends PluginSettingTab {
   plugin: DataviewToBases;
@@ -429,10 +421,10 @@ class DataviewToBasesSettingTab extends PluginSettingTab {
    */
   getSettingDefinitions(): SettingDefinitionItem[] {
     return [
-      { ...TEXT.keepOriginal, control: { type: 'toggle', key: 'keepOriginal', defaultValue: DEFAULTS.keepOriginal } },
-      { ...TEXT.removeFields, control: { type: 'toggle', key: 'removeFields', defaultValue: DEFAULTS.removeFields } },
-      { ...TEXT.reportPath, control: { type: 'text', key: 'reportPath', placeholder: DEFAULTS.reportPath, defaultValue: DEFAULTS.reportPath } },
-      { ...TEXT.proHints, control: { type: 'toggle', key: 'proHints', defaultValue: DEFAULTS.proHints } },
+      { ...text().keepOriginal, control: { type: 'toggle', key: 'keepOriginal', defaultValue: DEFAULTS.keepOriginal } },
+      { ...text().removeFields, control: { type: 'toggle', key: 'removeFields', defaultValue: DEFAULTS.removeFields } },
+      { ...text().reportPath, control: { type: 'text', key: 'reportPath', placeholder: DEFAULTS.reportPath, defaultValue: DEFAULTS.reportPath } },
+      { ...text().proHints, control: { type: 'toggle', key: 'proHints', defaultValue: DEFAULTS.proHints } },
       ...(moreDefinitions() as SettingDefinitionItem[]),
     ];
   }
@@ -455,18 +447,18 @@ class DataviewToBasesSettingTab extends PluginSettingTab {
     containerEl.empty();
 
     new Setting(containerEl)
-      .setName(TEXT.keepOriginal.name)
-      .setDesc(TEXT.keepOriginal.desc)
+      .setName(text().keepOriginal.name)
+      .setDesc(text().keepOriginal.desc)
       .addToggle((t) => t.setValue(this.plugin.settings.keepOriginal).onChange((v) => this.setControlValue('keepOriginal', v)));
 
     new Setting(containerEl)
-      .setName(TEXT.removeFields.name)
-      .setDesc(TEXT.removeFields.desc)
+      .setName(text().removeFields.name)
+      .setDesc(text().removeFields.desc)
       .addToggle((t) => t.setValue(this.plugin.settings.removeFields).onChange((v) => this.setControlValue('removeFields', v)));
 
     new Setting(containerEl)
-      .setName(TEXT.reportPath.name)
-      .setDesc(TEXT.reportPath.desc)
+      .setName(text().reportPath.name)
+      .setDesc(text().reportPath.desc)
       .addText((t) =>
         t
           .setPlaceholder(DEFAULTS.reportPath)
@@ -474,8 +466,8 @@ class DataviewToBasesSettingTab extends PluginSettingTab {
           .onChange((v) => this.setControlValue('reportPath', v)),
       );
     new Setting(containerEl)
-      .setName(TEXT.proHints.name)
-      .setDesc(TEXT.proHints.desc)
+      .setName(text().proHints.name)
+      .setDesc(text().proHints.desc)
       .addToggle((t) => t.setValue(this.plugin.settings.proHints).onChange((v) => this.setControlValue('proHints', v)));
 
     renderMore(this.containerEl, (el) => new Setting(el));
@@ -498,22 +490,22 @@ class MoveFieldsModal extends Modal {
 
   onOpen() {
     const { contentEl } = this;
-    this.setTitle('Move inline fields to properties');
+    this.setTitle(tr('modal.title'));
     const shown = this.found.slice(0, MoveFieldsModal.SHOWN);
     const todo = (c: Candidate) => c.plan.moves.length > 0 || c.plan.same.length > 0;
     shown.filter(todo).forEach((c) => this.picked.add(c.file));
 
     const fieldCount = this.found.reduce((n, c) => n + c.plan.moves.length, 0);
     contentEl.createEl('p', {
-      text: `${plural(this.found.length, 'note has', 'notes have')} inline fields. ${plural(fieldCount, 'property', 'properties')} can be added. Nothing is overwritten, and you can undo the move afterwards.`,
+      text: `${tr(this.found.length === 1 ? 'modal.found.one' : 'modal.found.other', { count: this.found.length })} ${tr('modal.addable', { props: count(fieldCount, 'property') })}`,
     });
     if (this.found.length > shown.length) {
-      contentEl.createEl('p', { cls: 'setting-item-description', text: `Showing the first ${shown.length} notes. Run the command again after this one to see the rest.` });
+      contentEl.createEl('p', { cls: 'setting-item-description', text: tr('modal.showing', { count: shown.length }) });
     }
 
     new Setting(contentEl)
-      .setName(TEXT.removeFields.name)
-      .setDesc('Fields inside a sentence always stay in the text.')
+      .setName(text().removeFields.name)
+      .setDesc(tr('modal.fieldsStay'))
       .addToggle((t) => t.setValue(this.plugin.settings.removeFields).onChange((v) => {
         this.plugin.settings.removeFields = v;
         void this.plugin.saveSettings();
@@ -523,7 +515,7 @@ class MoveFieldsModal extends Modal {
     const apply = new Setting(contentEl);
     let button: { setButtonText(text: string): unknown; setDisabled(disabled: boolean): unknown } | undefined;
     const refresh = () => {
-      button?.setButtonText(`Move fields in ${plural(this.picked.size, 'note', 'notes')}`);
+      button?.setButtonText(tr('modal.apply', { notes: count(this.picked.size, 'note') }));
       button?.setDisabled(this.picked.size === 0);
     };
 
@@ -542,13 +534,13 @@ class MoveFieldsModal extends Modal {
       label.createSpan({ text: ` ${c.file.path}` });
       const lines = info.createDiv({ cls: 'setting-item-description' });
       const add = (text: string) => lines.createDiv({ text });
-      const at = (fields: Array<{ line: number }>) => `line ${fields.map((f) => f.line + 1).join(', ')}`;
+      const at = (fields: Array<{ line: number }>) => tr('row.line', { lines: fields.map((f) => f.line + 1).join(', ') });
       for (const m of c.plan.moves) add(`${m.property}: ${showValue(m.value)} (${at(m.fields)})`);
-      for (const m of c.plan.same) add(`${m.property}: already has this value (${at(m.fields)})`);
+      for (const m of c.plan.same) add(tr('row.same', { property: m.property, at: at(m.fields) }));
       for (const x of c.plan.conflicts) {
-        add(`${x.property}: kept ${showValue(x.existing)}, not ${showValue(x.value)}. Left in the text (${at(x.fields)})`);
+        add(tr('row.conflict', { property: x.property, existing: showValue(x.existing), value: showValue(x.value), at: at(x.fields) }));
       }
-      for (const x of c.plan.skipped) add(`${x.field.key}:: skipped, ${x.reason} (line ${x.field.line + 1})`);
+      for (const x of c.plan.skipped) add(tr('row.skipped', { key: x.field.key, reason: x.reason, line: x.field.line + 1 }));
     }
 
     apply
@@ -560,7 +552,7 @@ class MoveFieldsModal extends Modal {
           this.onApply(files);
         });
       })
-      .addButton((b) => b.setButtonText('Cancel').onClick(() => this.close()));
+      .addButton((b) => b.setButtonText(tr('modal.cancel')).onClick(() => this.close()));
     refresh();
   }
 

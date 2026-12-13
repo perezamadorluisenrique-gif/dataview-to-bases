@@ -1,0 +1,76 @@
+import type { Messages } from '../i18n.ts';
+
+const de: Messages = {
+  'command.convertAtCursor': 'Dataview-Abfrage am Cursor in Bases umwandeln',
+  'command.convertAll': 'Alle Dataview-Abfragen in dieser Notiz umwandeln',
+  'command.scanVault': 'Tresor nach Dataview-Abfragen durchsuchen',
+  'command.moveNote': 'Inline-Felder in dieser Notiz in Eigenschaften verschieben',
+  'command.moveVault': 'Inline-Felder im Tresor in Eigenschaften verschieben…',
+  'command.undoMove': 'Letztes Verschieben von Inline-Feldern rückgängig machen',
+
+  'unit.field.one': '{count} Feld',
+  'unit.field.other': '{count} Felder',
+  'unit.property.one': '{count} Eigenschaft',
+  'unit.property.other': '{count} Eigenschaften',
+  'unit.note.one': '{count} Notiz',
+  'unit.note.other': '{count} Notizen',
+  'unit.conflict.one': '{count} Konflikt',
+  'unit.conflict.other': '{count} Konflikte',
+
+  'move.none': 'Keine Inline-Felder in dieser Notiz.',
+  'move.noneMovable': 'Kein Inline-Feld konnte verschoben werden ({reason}).',
+  'move.done': '{fields} in Eigenschaften verschoben.',
+  'move.conflicts.one': '{count} Eigenschaft blieb unverändert, weil die Notiz bereits einen anderen Wert hat ({names}).',
+  'move.conflicts.other': '{count} Eigenschaften blieben unverändert, weil die Notiz bereits einen anderen Wert hat ({names}).',
+  'move.changed': 'Die Notiz hat sich während der Aktualisierung geändert, daher blieben die Felder im Text.',
+  'move.undoHint': 'Führe „{command}“ aus, um es rückgängig zu machen.',
+
+  'vault.none': 'Im Tresor wurden keine Inline-Felder gefunden.',
+  'vault.moved': '{props} in {notes} verschoben.',
+  'vault.conflicts': '{conflicts} unverändert gelassen.',
+  'vault.errors': '{notes} konnten nicht vollständig aktualisiert werden.',
+
+  'undo.none': 'Es gibt kein Verschieben zum Rückgängigmachen.',
+  'undo.restored': '{notes} wiederhergestellt.',
+  'undo.edited.one': '{count} Notiz wurde seitdem bearbeitet und bleibt unverändert.',
+  'undo.edited.other': '{count} Notizen wurden seitdem bearbeitet und bleiben unverändert.',
+  'undo.missing.one': '{count} Notiz ist gelöscht oder umbenannt.',
+  'undo.missing.other': '{count} Notizen sind gelöscht oder umbenannt.',
+
+  'convert.noCursor': 'Der Cursor steht nicht in einer Dataview-Abfrage.',
+  'convert.noQueries': 'Keine Dataview-Abfragen in dieser Notiz.',
+  'convert.converted': 'In Bases umgewandelt.',
+  'convert.notConverted': 'Nicht umgewandelt: {reasons}.',
+  'convert.whatToDo': 'Was zu tun ist: {advice}.',
+  'convert.summary': '{done} von {total} Abfragen umgewandelt.',
+  'convert.skipped': '{count} blieben unverändert (erster Grund: {reason}). Starte den Tresor-Scan für Details.',
+  'scan.done': '{count} Notizen gescannt. Bericht: {path}',
+
+  'hint.line': 'Bevor du umstellst, führt Dataview to Bases Pro jede umgewandelte Abfrage in Dataview und in Bases aus, listet die abweichenden auf und behebt gemischte Eigenschaftstypen.',
+  'hint.more': 'Mehr erfahren',
+  'hint.off': 'Nicht mehr anzeigen',
+
+  'modal.title': 'Inline-Felder in Eigenschaften verschieben',
+  'modal.found.one': '{count} Notiz enthält Inline-Felder.',
+  'modal.found.other': '{count} Notizen enthalten Inline-Felder.',
+  'modal.addable': 'Hinzugefügt werden können {props}. Nichts wird überschrieben, und du kannst das Verschieben anschließend rückgängig machen.',
+  'modal.showing': 'Die ersten {count} Notizen werden angezeigt. Führe den Befehl nach diesem erneut aus, um den Rest zu sehen.',
+  'modal.fieldsStay': 'Felder innerhalb eines Satzes bleiben immer im Text.',
+  'modal.apply': 'Felder in {notes} verschieben',
+  'modal.cancel': 'Abbrechen',
+  'row.line': 'Zeile {lines}',
+  'row.same': '{property}: hat diesen Wert bereits ({at})',
+  'row.conflict': '{property}: {existing} behalten, nicht {value}. Bleibt im Text ({at})',
+  'row.skipped': '{key}:: übersprungen, {reason} (Zeile {line})',
+
+  'settings.keepOriginal.name': 'Ursprüngliche Abfrage behalten',
+  'settings.keepOriginal.desc': 'Lässt die Dataview-Abfrage unter dem neuen Block stehen, in einem Kommentar, der nur beim Bearbeiten sichtbar ist.',
+  'settings.removeFields.name': 'Felder aus dem Text entfernen',
+  'settings.removeFields.desc': 'Beim Verschieben von Inline-Feldern in Eigenschaften werden Zeilen wie "status:: done" aus der Notiz entfernt. Felder innerhalb eines Satzes, etwa [status:: done], bleiben immer im Text und werden nur kopiert.',
+  'settings.proHints.name': 'Pro-Tipps anzeigen',
+  'settings.proHints.desc': 'Gelegentlich eine Zeile zu Dataview to Bases Pro (kostenpflichtig) genau dort, wo sie helfen kann, höchstens alle 14 Tage pro Stelle. Fester Text: kein Netzwerk, kein Tracking.',
+  'settings.reportPath.name': 'Berichtsnotiz',
+  'settings.reportPath.desc': 'Wo der Tresor-Scan seinen Bericht ablegt. Die Notiz wird bei jedem Scan ersetzt.',
+};
+
+export default de;

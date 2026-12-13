@@ -1,0 +1,76 @@
+import type { Messages } from '../i18n.ts';
+
+const es: Messages = {
+  'command.convertAtCursor': 'Convertir la consulta de Dataview del cursor a Bases',
+  'command.convertAll': 'Convertir todas las consultas de Dataview de esta nota',
+  'command.scanVault': 'Buscar consultas de Dataview en la bóveda',
+  'command.moveNote': 'Mover los campos en línea de esta nota a propiedades',
+  'command.moveVault': 'Mover los campos en línea de la bóveda a propiedades…',
+  'command.undoMove': 'Deshacer el último traslado de campos en línea',
+
+  'unit.field.one': '{count} campo',
+  'unit.field.other': '{count} campos',
+  'unit.property.one': '{count} propiedad',
+  'unit.property.other': '{count} propiedades',
+  'unit.note.one': '{count} nota',
+  'unit.note.other': '{count} notas',
+  'unit.conflict.one': '{count} conflicto',
+  'unit.conflict.other': '{count} conflictos',
+
+  'move.none': 'No hay campos en línea en esta nota.',
+  'move.noneMovable': 'No se pudo mover ningún campo en línea ({reason}).',
+  'move.done': 'Se movieron {fields} a propiedades.',
+  'move.conflicts.one': 'Se dejó sin tocar {count} propiedad porque la nota ya tiene un valor distinto ({names}).',
+  'move.conflicts.other': 'Se dejaron sin tocar {count} propiedades porque la nota ya tiene un valor distinto ({names}).',
+  'move.changed': 'La nota cambió mientras se actualizaba, así que los campos se dejaron en el texto.',
+  'move.undoHint': 'Ejecuta «{command}» para revertirlo.',
+
+  'vault.none': 'No se encontraron campos en línea en la bóveda.',
+  'vault.moved': 'Se movieron {props} en {notes}.',
+  'vault.conflicts': '{conflicts} sin tocar.',
+  'vault.errors': 'No se pudieron actualizar del todo {notes}.',
+
+  'undo.none': 'No hay ningún traslado que deshacer.',
+  'undo.restored': 'Se restauraron {notes}.',
+  'undo.edited.one': '{count} nota se editó después y se dejó como está.',
+  'undo.edited.other': '{count} notas se editaron después y se dejaron como están.',
+  'undo.missing.one': '{count} nota ya no existe o cambió de nombre.',
+  'undo.missing.other': '{count} notas ya no existen o cambiaron de nombre.',
+
+  'convert.noCursor': 'El cursor no está dentro de una consulta de Dataview.',
+  'convert.noQueries': 'No hay consultas de Dataview en esta nota.',
+  'convert.converted': 'Convertida a Bases.',
+  'convert.notConverted': 'No se convirtió: {reasons}.',
+  'convert.whatToDo': 'Qué hacer: {advice}.',
+  'convert.summary': 'Se convirtieron {done} de {total} consultas.',
+  'convert.skipped': '{count} se dejaron sin cambios (primer motivo: {reason}). Ejecuta el análisis de la bóveda para ver los detalles.',
+  'scan.done': 'Se analizaron {count} notas. Informe: {path}',
+
+  'hint.line': 'Antes de cambiar, Dataview to Bases Pro ejecuta cada consulta convertida en Dataview y en Bases, lista las que difieren y corrige los tipos de propiedad mezclados.',
+  'hint.more': 'Más información',
+  'hint.off': 'No volver a mostrar',
+
+  'modal.title': 'Mover campos en línea a propiedades',
+  'modal.found.one': '{count} nota tiene campos en línea.',
+  'modal.found.other': '{count} notas tienen campos en línea.',
+  'modal.addable': 'Se pueden añadir {props}. No se sobrescribe nada y luego puedes deshacer el traslado.',
+  'modal.showing': 'Se muestran las primeras {count} notas. Ejecuta el comando otra vez después de este para ver el resto.',
+  'modal.fieldsStay': 'Los campos dentro de una frase siempre se quedan en el texto.',
+  'modal.apply': 'Mover los campos de {notes}',
+  'modal.cancel': 'Cancelar',
+  'row.line': 'línea {lines}',
+  'row.same': '{property}: ya tiene este valor ({at})',
+  'row.conflict': '{property}: se mantuvo {existing}, no {value}. Se deja en el texto ({at})',
+  'row.skipped': '{key}:: omitido, {reason} (línea {line})',
+
+  'settings.keepOriginal.name': 'Conservar la consulta original',
+  'settings.keepOriginal.desc': 'Deja la consulta de Dataview bajo el bloque nuevo, dentro de un comentario que solo se ve al editar.',
+  'settings.removeFields.name': 'Quitar los campos del texto',
+  'settings.removeFields.desc': 'Al mover campos en línea a propiedades, quita del texto las líneas como «status:: done». Los campos dentro de una frase, como [status:: done], siempre se quedan en el texto y solo se copian.',
+  'settings.proHints.name': 'Mostrar consejos de Pro',
+  'settings.proHints.desc': 'De vez en cuando, una línea sobre Dataview to Bases Pro (de pago) justo donde podría ayudar, como máximo una vez cada 14 días por lugar. Texto fijo: sin red, sin seguimiento.',
+  'settings.reportPath.name': 'Nota del informe',
+  'settings.reportPath.desc': 'Dónde escribe su informe el análisis de la bóveda. La nota se reemplaza en cada análisis.',
+};
+
+export default es;
