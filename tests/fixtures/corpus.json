@@ -1,0 +1,362 @@
+[
+  {
+    "id": "t01-books-by-rating",
+    "dql": "TABLE author, rating FROM \"Books\" SORT rating DESC",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Books\")'\nproperties:\n  file.name:\n    displayName: File\nviews:\n  - type: table\n    name: Table\n    sort:\n      - property: note.rating\n        direction: DESC\n    order:\n      - file.name\n      - note.author\n      - note.rating"
+  },
+  {
+    "id": "t02-active-projects",
+    "dql": "TABLE file.ctime AS \"Created\", status FROM #project WHERE status = \"active\"",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasTag(\"project\")'\n    - 'note.status == \"active\"'\nproperties:\n  file.name:\n    displayName: File\n  file.ctime:\n    displayName: Created\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - file.ctime\n      - note.status"
+  },
+  {
+    "id": "t03-due-this-week",
+    "dql": "TABLE due, priority FROM \"Projects\" WHERE due <= date(today) + dur(7 days) SORT due ASC",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Projects\")'\n    - 'note.due <= today() + \"7 days\"'\nproperties:\n  file.name:\n    displayName: File\nviews:\n  - type: table\n    name: Table\n    sort:\n      - property: note.due\n        direction: ASC\n    order:\n      - file.name\n      - note.due\n      - note.priority"
+  },
+  {
+    "id": "t04-recently-modified",
+    "dql": "TABLE WITHOUT ID file.link AS \"Note\", file.mtime AS \"Modified\" SORT file.mtime DESC LIMIT 10",
+    "expressible": true,
+    "yaml": "properties:\n  file.name:\n    displayName: Note\n  file.mtime:\n    displayName: Modified\nviews:\n  - type: table\n    name: Table\n    limit: 10\n    sort:\n      - property: file.mtime\n        direction: DESC\n    order:\n      - file.name\n      - file.mtime"
+  },
+  {
+    "id": "t05-tag-not-archived",
+    "dql": "TABLE status FROM #book AND -#archived",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - and:\n        - 'file.hasTag(\"book\")'\n        - not:\n            - 'file.hasTag(\"archived\")'\nproperties:\n  file.name:\n    displayName: File\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - note.status"
+  },
+  {
+    "id": "t06-outlink-count",
+    "dql": "TABLE length(file.outlinks) AS \"Links\" FROM \"Notes\" SORT length(file.outlinks) DESC",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Notes\")'\nformulas:\n  c1: file.links.length\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: Links\nviews:\n  - type: table\n    name: Table\n    sort:\n      - property: formula.c1\n        direction: DESC\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t07-text-built-link",
+    "dql": "TABLE WITHOUT ID \"[[\" + file.path + \"|\" + title + \"]]\" AS \"Note\" FROM \"Notes\" WHERE file.size > 10000",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Notes\")'\n    - 'file.size > 10000'\nformulas:\n  c1: '\"[[\" + file.path + \"|\" + note.title + \"]]\"'\nproperties:\n  formula.c1:\n    displayName: Note\nviews:\n  - type: table\n    name: Table\n    order:\n      - formula.c1"
+  },
+  {
+    "id": "t08-genre-contains",
+    "dql": "TABLE rating WHERE contains(genre, \"fantasy\")",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'note.genre.contains(\"fantasy\")'\nproperties:\n  file.name:\n    displayName: File\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - note.rating"
+  },
+  {
+    "id": "t09-tag-in-tags",
+    "dql": "TABLE servings FROM #recipe WHERE contains(file.tags, \"#vegan\")",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasTag(\"recipe\")'\n    - 'file.hasTag(\"vegan\")'\nproperties:\n  file.name:\n    displayName: File\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - note.servings"
+  },
+  {
+    "id": "t10-dateformat",
+    "dql": "TABLE dateformat(file.ctime, \"yyyy-MM-dd\") AS \"Day\" FROM \"Journal\"",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Journal\")'\nformulas:\n  c1: 'file.ctime.format(\"YYYY-MM-DD\")'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: Day\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t11-choice",
+    "dql": "TABLE choice(done, \"Done\", \"Open\") AS \"State\" FROM #task-note",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasTag(\"task-note\")'\nformulas:\n  c1: 'if(note.done, \"Done\", \"Open\")'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: State\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t12-default",
+    "dql": "TABLE default(rating, 0) AS \"Rating\" FROM \"Movies\"",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Movies\")'\nformulas:\n  c1: 'if(note.rating == null, 0, note.rating)'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: Rating\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t13-round-math",
+    "dql": "TABLE round(pages / 30, 1) AS \"Days to read\" FROM \"Books\"",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Books\")'\nformulas:\n  c1: '(note.pages / 30).round(1)'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: 'Days to read'\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t14-regexreplace",
+    "dql": "TABLE regexreplace(file.name, \"^\\d{4}-\\d{2}-\\d{2} \", \"\") AS \"Title\" FROM \"Meetings\"",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Meetings\")'\nformulas:\n  c1: 'file.basename.replace(/^\\d{4}-\\d{2}-\\d{2} /g, \"\")'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: Title\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t15-backlinks-of-home",
+    "dql": "TABLE file.inlinks AS \"Backlinks\" FROM [[Home]]",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasLink(\"Home\")'\nproperties:\n  file.name:\n    displayName: File\n  file.backlinks:\n    displayName: Backlinks\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - file.backlinks"
+  },
+  {
+    "id": "t16-links-here",
+    "dql": "TABLE WITHOUT ID file.link, author FROM [[]]",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasLink(this.file)'\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - note.author"
+  },
+  {
+    "id": "t17-outgoing",
+    "dql": "TABLE status FROM outgoing([[Index]])",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'link(\"Index\").asFile().hasLink(file)'\nproperties:\n  file.name:\n    displayName: File\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - note.status"
+  },
+  {
+    "id": "t18-last-week",
+    "dql": "TABLE file.mtime WHERE file.mtime >= date(today) - dur(1 week)",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.mtime >= today() - \"1 week\"'\nproperties:\n  file.name:\n    displayName: File\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - file.mtime"
+  },
+  {
+    "id": "t19-overdue",
+    "dql": "TABLE due WHERE due AND due < date(today) AND !completed",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'note.due && note.due < today() && !note.completed.isTruthy()'\nproperties:\n  file.name:\n    displayName: File\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - note.due"
+  },
+  {
+    "id": "t20-group-rows",
+    "dql": "TABLE rows.file.link AS \"Notes\" GROUP BY status",
+    "expressible": true,
+    "yaml": "formulas:\n  c1: 'file.asLink()'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: Notes\nviews:\n  - type: table\n    name: Table\n    groupBy:\n      property: note.status\n      direction: ASC\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t21-group-count",
+    "dql": "TABLE length(rows) AS \"Count\" GROUP BY genre",
+    "expressible": true,
+    "yaml": "properties:\n  file.name:\n    displayName: File\nviews:\n  - type: table\n    name: Table\n    groupBy:\n      property: note.genre\n      direction: ASC\n    order:\n      - file.name\n    summaries:\n      file.name: Filled"
+  },
+  {
+    "id": "t22-group-sum",
+    "dql": "TABLE sum(rows.pages) AS \"Pages\" FROM \"Books\" GROUP BY author",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Books\")'\nproperties:\n  file.name:\n    displayName: File\n  note.pages:\n    displayName: Pages\nviews:\n  - type: table\n    name: Table\n    groupBy:\n      property: note.author\n      direction: ASC\n    order:\n      - file.name\n      - note.pages\n    summaries:\n      note.pages: Sum"
+  },
+  {
+    "id": "t23-file-day",
+    "dql": "TABLE file.day AS \"Date\" FROM \"Daily\" WHERE file.day >= date(som)",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Daily\")'\n    - 'date(file.basename.slice(0, 10)) >= date(today().format(\"YYYY-MM-01\"))'\nformulas:\n  c1: 'date(file.basename.slice(0, 10))'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: Date\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t24-group-by-year",
+    "dql": "TABLE WITHOUT ID key AS \"Year\", length(rows) AS \"Notes\" GROUP BY file.cday.year",
+    "expressible": true,
+    "yaml": "formulas:\n  c1: 'file.ctime.date().year'\nproperties:\n  formula.c1:\n    displayName: Year\nviews:\n  - type: table\n    name: Table\n    groupBy:\n      property: formula.c1\n      direction: ASC\n    order:\n      - formula.c1\n      - file.name\n    summaries:\n      file.name: Filled"
+  },
+  {
+    "id": "t25-string-concat",
+    "dql": "TABLE string(rating) + \"/5\" AS \"Score\" FROM \"Books\"",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Books\")'\nformulas:\n  c1: 'note.rating.toString() + \"/5\"'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: Score\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t26-map-lambda",
+    "dql": "TABLE map(authors, (a) => lower(a)) AS \"Authors\" FROM \"Papers\"",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Papers\")'\nformulas:\n  c1: 'note.authors.map(value.lower())'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: Authors\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t27-filter-lambda",
+    "dql": "TABLE filter(topics, (t) => startswith(t, \"ai\")) AS \"AI topics\"",
+    "expressible": true,
+    "yaml": "formulas:\n  c1: 'note.topics.filter(value.startsWith(\"ai\"))'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: 'AI topics'\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t28-list-function",
+    "dql": "TABLE nonnull(list(phone, email, website)) AS \"Contact\" FROM #person",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasTag(\"person\")'\nformulas:\n  c1: '[note.phone, note.email, note.website].filter(value != null)'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: Contact\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t29-days-left",
+    "dql": "TABLE due - date(today) AS \"Time left\" FROM #project WHERE due >= date(today) SORT due",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasTag(\"project\")'\n    - 'note.due >= today()'\nformulas:\n  c1: 'note.due - today()'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: 'Time left'\nviews:\n  - type: table\n    name: Table\n    sort:\n      - property: note.due\n        direction: ASC\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t30-age-in-years",
+    "dql": "TABLE (date(today) - born).years AS \"Age\" FROM #person SORT born",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasTag(\"person\")'\nformulas:\n  c1: '(today() - note.born).years'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: Age\nviews:\n  - type: table\n    name: Table\n    sort:\n      - property: note.born\n        direction: ASC\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t31-this-topic",
+    "dql": "TABLE file.mtime FROM #note WHERE contains(topics, this.file.link)",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasTag(\"note\")'\n    - 'note.topics.contains(this.file.asLink())'\nproperties:\n  file.name:\n    displayName: File\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - file.mtime"
+  },
+  {
+    "id": "t32-weekday",
+    "dql": "TABLE mood FROM \"Daily\" WHERE file.day.weekday = 1",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Daily\")'\n    - 'number(date(file.basename.slice(0, 10)).format(\"E\")) == 1'\nproperties:\n  file.name:\n    displayName: File\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - note.mood"
+  },
+  {
+    "id": "t33-elink",
+    "dql": "TABLE elink(url, \"Open\") AS \"Site\" FROM #bookmark",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasTag(\"bookmark\")'\nformulas:\n  c1: 'link(note.url, \"Open\")'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: Site\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t34-containsword",
+    "dql": "TABLE summary FROM \"Articles\" WHERE containsword(title, \"AI\")",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Articles\")'\n    - '/\\bAI\\b/i.matches(note.title)'\nproperties:\n  file.name:\n    displayName: File\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - note.summary"
+  },
+  {
+    "id": "t35-embed-cover",
+    "dql": "TABLE embed(link(cover)) AS \"Cover\", author FROM \"Books\"",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Books\")'\nformulas:\n  c1: 'image(note.cover)'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: Cover\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1\n      - note.author"
+  },
+  {
+    "id": "t36-firstvalue",
+    "dql": "TABLE firstvalue(list(nickname, name)) AS \"Call me\" FROM #person",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasTag(\"person\")'\nformulas:\n  c1: '[note.nickname, note.name].filter(value != null)[0]'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: 'Call me'\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t37-computed-dur",
+    "dql": "TABLE start + dur(length) AS \"Ends\" FROM #event",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasTag(\"event\")'\nformulas:\n  c1: 'note.start + duration(note.length)'\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: Ends\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t38-typeof",
+    "dql": "TABLE rating FROM \"Books\" WHERE typeof(rating) = \"number\" AND rating > 3",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Books\")'\n    - 'note.rating.isType(\"number\") && note.rating > 3'\nproperties:\n  file.name:\n    displayName: File\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - note.rating"
+  },
+  {
+    "id": "t39-frontmatter",
+    "dql": "TABLE file.frontmatter.title AS \"Title\" FROM \"Notes\" WHERE file.frontmatter.draft = false",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Notes\")'\n    - 'file.properties.draft == false'\nformulas:\n  c1: file.properties.title\nproperties:\n  file.name:\n    displayName: File\n  formula.c1:\n    displayName: Title\nviews:\n  - type: table\n    name: Table\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "t40-multi-sort",
+    "dql": "TABLE priority, due FROM #task-note SORT priority DESC, due ASC",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasTag(\"task-note\")'\nproperties:\n  file.name:\n    displayName: File\nviews:\n  - type: table\n    name: Table\n    sort:\n      - property: note.priority\n        direction: DESC\n      - property: note.due\n        direction: ASC\n    order:\n      - file.name\n      - note.priority\n      - note.due"
+  },
+  {
+    "id": "l01-ideas",
+    "dql": "LIST FROM #idea SORT file.ctime DESC",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasTag(\"idea\")'\nviews:\n  - type: list\n    name: List\n    sort:\n      - property: file.ctime\n        direction: DESC\n    order:\n      - file.name"
+  },
+  {
+    "id": "l02-meta-path",
+    "dql": "LIST meta(parent).path FROM \"Inbox\"",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Inbox\")'\nformulas:\n  c1: 'note.parent.asFile().path'\nproperties:\n  formula.c1:\n    displayName: 'meta(parent).path'\nviews:\n  - type: list\n    name: List\n    order:\n      - file.name\n      - formula.c1"
+  },
+  {
+    "id": "l03-links-to",
+    "dql": "LIST WHERE contains(file.outlinks, [[Project X]])",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.links.contains(link(\"Project X\"))'\nviews:\n  - type: list\n    name: List\n    order:\n      - file.name"
+  },
+  {
+    "id": "l04-list-expr",
+    "dql": "LIST author FROM \"Books\"",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.inFolder(\"Books\")'\nviews:\n  - type: list\n    name: List\n    order:\n      - file.name\n      - note.author"
+  },
+  {
+    "id": "l05-without-id",
+    "dql": "LIST WITHOUT ID file.link FROM #meeting LIMIT 5",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasTag(\"meeting\")'\nviews:\n  - type: list\n    name: List\n    limit: 5\n    order:\n      - file.name"
+  },
+  {
+    "id": "l06-here-not-templates",
+    "dql": "LIST FROM [[]] AND -\"Templates\"",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - and:\n        - 'file.hasLink(this.file)'\n        - not:\n            - 'file.inFolder(\"Templates\")'\nviews:\n  - type: list\n    name: List\n    order:\n      - file.name"
+  },
+  {
+    "id": "l07-unread",
+    "dql": "LIST FROM #book WHERE !read",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - 'file.hasTag(\"book\")'\n    - '!note.read.isTruthy()'\nviews:\n  - type: list\n    name: List\n    order:\n      - file.name"
+  },
+  {
+    "id": "l08-regextest",
+    "dql": "LIST WHERE regextest(\"^Draft\", file.name)",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - '/^Draft/.matches(file.basename)'\nviews:\n  - type: list\n    name: List\n    order:\n      - file.name"
+  },
+  {
+    "id": "l09-recent-not-archive",
+    "dql": "LIST FROM -\"Archive\" WHERE file.mtime > date(today) - dur(30 days) SORT file.mtime DESC",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - not:\n        - 'file.inFolder(\"Archive\")'\n    - 'file.mtime > today() - \"30 days\"'\nviews:\n  - type: list\n    name: List\n    sort:\n      - property: file.mtime\n        direction: DESC\n    order:\n      - file.name"
+  },
+  {
+    "id": "l10-or-sources",
+    "dql": "LIST FROM #meeting OR #call WHERE file.cday = date(today)",
+    "expressible": true,
+    "yaml": "filters:\n  and:\n    - or:\n        - 'file.hasTag(\"meeting\")'\n        - 'file.hasTag(\"call\")'\n    - 'file.ctime.date() == today()'\nviews:\n  - type: list\n    name: List\n    order:\n      - file.name"
+  },
+  {
+    "id": "n01-task",
+    "dql": "TASK FROM \"Projects\" WHERE !completed",
+    "expressible": false,
+    "why": "TASK lists tasks, and Bases lists notes"
+  },
+  {
+    "id": "n02-task-due",
+    "dql": "TASK WHERE due <= date(today) AND !completed",
+    "expressible": false,
+    "why": "TASK lists tasks, and Bases lists notes"
+  },
+  {
+    "id": "n03-calendar",
+    "dql": "CALENDAR file.ctime FROM \"Journal\"",
+    "expressible": false,
+    "why": "Bases has no calendar view"
+  },
+  {
+    "id": "n04-flatten",
+    "dql": "TABLE genre FROM \"Books\" FLATTEN genre",
+    "expressible": false,
+    "why": "Bases has one row per note and cannot split a list into rows"
+  },
+  {
+    "id": "n05-file-tasks",
+    "dql": "TABLE length(file.tasks) AS \"Tasks\" FROM \"Projects\"",
+    "expressible": false,
+    "why": "Bases cannot read the tasks of a note"
+  },
+  {
+    "id": "n06-upper",
+    "dql": "TABLE upper(status) AS \"Status\" FROM \"Projects\"",
+    "expressible": false,
+    "why": "Bases has no upper()"
+  },
+  {
+    "id": "n07-start-of-week",
+    "dql": "LIST FROM \"Daily\" WHERE file.ctime >= date(sow)",
+    "expressible": false,
+    "why": "the start of the week depends on the locale"
+  },
+  {
+    "id": "n08-two-arg-date",
+    "dql": "TABLE date(released, \"MM/dd/yyyy\") AS \"Released\" FROM \"Games\"",
+    "expressible": false,
+    "why": "Bases date() reads only YYYY-MM-DD"
+  },
+  {
+    "id": "n09-group-rows-length",
+    "dql": "TABLE WITHOUT ID key AS \"Author\", map(rows, (r) => r.file.link) AS \"Books\" GROUP BY author",
+    "expressible": false,
+    "why": "Bases cannot build a list of the notes of a group"
+  },
+  {
+    "id": "n10-durationformat",
+    "dql": "TABLE durationformat(date(today) - started, \"d 'days'\") AS \"Age\" FROM #habit",
+    "expressible": false,
+    "why": "Bases cannot format a duration"
+  }
+]

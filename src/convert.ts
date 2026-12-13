@@ -15,6 +15,8 @@ export interface Conversion {
   reasons: string[];
   /** What changes behaviour in a converted query. */
   warnings: string[];
+  /** What to do about the query, one line per reason (status "none"). */
+  advice?: string[];
 }
 
 const FILE_FIELDS: Record<string, string> = {
@@ -60,8 +62,8 @@ const METHODS: Record<string, [string, number]> = {
   string: ['toString', 0],
 };
 const UNSUPPORTED_FN = new Set([
-  'extract', 'product', 'containsword', 'meta', 'elink', 'object', 'minby', 'maxby', 'ldefault', 'display', 'firstvalue',
-  'embed', 'hash', 'durationformat', 'currencyformat', 'localtime',
+  'extract', 'product', 'meta', 'object', 'minby', 'maxby', 'display',
+  'hash', 'durationformat', 'currencyformat', 'localtime',
 ]);
 /** Why a Dataview function has no Bases equivalent, when the plain "no equivalent" needs a word more. */
 const NO_EQUIVALENT: Record<string, string> = {
@@ -265,12 +267,44 @@ function fieldFrom(root: string, path: string[], ctx: Ctx): string {
   return noteRef(root) + path.map((p) => (SIMPLE.test(p) ? `.${p}` : `[${q(p)}]`)).join('');
 }
 
+/** Luxon date fields that Bases dates lack, as a Moment format read back as a number. */
+const DATE_FORMAT_FIELDS: Record<string, string> = { weekday: 'E', weekyear: 'GGGG', week: 'W', weeknumber: 'W', quarter: 'Q' };
+
+/** True when the expression is surely a date: a file date field, file.day, or date(), today() and the like. */
+function isDateExpr(e: Expr): boolean {
+  const f = flatten(e);
+  if (f && f.root.toLowerCase() === 'file' && f.path.length === 1) return ['ctime', 'mtime', 'cday', 'mday', 'day'].includes(f.path[0]);
+  return e.k === 'call' && ['date', 'striptime'].includes(e.fn.toLowerCase());
+}
+
+const DURATION_FIELDS = new Set(['years', 'months', 'weeks', 'days', 'hours', 'minutes', 'seconds', 'milliseconds']);
+
 export function emitExpr(e: Expr, ctx: Ctx, top = true): string {
+  if (e.k === 'member' && e.obj.k === 'call' && e.obj.fn.toLowerCase() === 'meta' && e.obj.args.length === 1) {
+    // meta(link).path is the path of the linked note; the other fields (display, subpath, embed, type) have no equivalent
+    if (e.name !== 'path') return ctx.fail(`meta(…).${e.name} has no equivalent in Bases (only meta(…).path converts)`);
+    const l = e.obj.args[0];
+    const f = flatten(l);
+    if (f && f.root.toLowerCase() === 'file' && f.path.join('.') === 'link') return 'file.path';
+    return `${wrap(l, emitExpr(l, ctx, false))}.asFile().path`;
+  }
+  if (e.k === 'member' && e.obj.k === 'bin' && e.obj.op === '-' && DURATION_FIELDS.has(e.name)) {
+    ctx.warn(`.${e.name} of the time between two dates: Bases shows durations its own way, so check this column in the result`);
+  }
+  if (e.k === 'member') {
+    const fmt = DATE_FORMAT_FIELDS[e.name.toLowerCase()];
+    // weekday and weekyear are never property names in practice; week and quarter only on something that is a date
+    if (fmt && (e.name === 'weekday' || e.name === 'weekyear' || isDateExpr(e.obj))) {
+      return `number(${wrap(e.obj, emitExpr(e.obj, ctx, false))}.format(${q(fmt)}))`;
+    }
+  }
   const f = field(e, ctx);
   if (f !== undefined) return f;
   switch (e.k) {
     case 'num': return String(e.v);
-    case 'str': return q(e.v);
+    case 'str':
+      if (/\[\[|\]\(/.test(e.v)) ctx.warn('Text that builds a link ("[[" + …) shows as plain text in Bases; use link(path, display) for a link you can click');
+      return q(e.v);
     case 'bool': return String(e.v);
     case 'null': return 'null';
     case 'dur': return q(e.v);
@@ -330,6 +364,16 @@ function typeTest(call: Expr, name: Expr, ctx: Ctx): string | undefined {
   return test(wrap(call.args[0], emitExpr(call.args[0], ctx, false)));
 }
 
+/** A link written in the query, link(…), or the link of a note (file.link, this.file.link). */
+function isLinkExpr(e: Expr): boolean {
+  if (e.k === 'link') return true;
+  if (e.k === 'call') return e.fn.toLowerCase() === 'link';
+  const f = flatten(e);
+  if (!f) return false;
+  const p = f.path.join('.');
+  return (f.root.toLowerCase() === 'file' && p === 'link') || (f.root.toLowerCase() === 'this' && p === 'file.link');
+}
+
 /** Numbers written in the query, or undefined. */
 const numLit = (e: Expr | undefined) => (e?.k === 'num' ? e.v : e?.k === 'un' && e.op === '-' && e.e.k === 'num' ? -e.e.v : undefined);
 
@@ -344,11 +388,15 @@ function emitCall(e: Extract<Expr, { k: 'call' }>, ctx: Ctx): string {
     }
     return `date(${arg(0)})`;
   }
+  if (fn === 'date' && a.length === 2) {
+    return ctx.fail('date() with a format (date(text, "MM/dd/yyyy")) has no equivalent in Bases, which reads only dates written as YYYY-MM-DD');
+  }
   if (fn === 'dur' && a.length === 1) {
     const d = a[0];
     if (d.k === 'dur') return q(d.v);
     if (d.k === 'str') return q(d.v);
-    return ctx.fail('dur() with a computed value');
+    ctx.warn('dur() of a property becomes duration(): Bases reads "3 days" and "3d", but not every way Dataview writes a duration (such as "3 days, 2 hours")');
+    return `duration(${arg(0)})`;
   }
   if (fn === 'contains' && a.length === 2) {
     const f = flatten(a[0]);
@@ -357,7 +405,7 @@ function emitCall(e: Extract<Expr, { k: 'call' }>, ctx: Ctx): string {
       return ctx.fail('contains(file.tags, …) with a value that is not a plain string');
     }
     const recvText = recv(0);
-    if (isNoteRef(recvText)) {
+    if (isNoteRef(recvText) && !isLinkExpr(a[1])) {
       ctx.warn('On list properties, Dataview contains() also matches part of an item and Bases only matches whole items');
     }
     caseWarning(recvText, a[1], ctx);
@@ -486,6 +534,26 @@ function emitCall(e: Extract<Expr, { k: 'call' }>, ctx: Ctx): string {
   if (fn === 'unique' && a.length === 1) return `${recv(0)}.unique()`;
   if (fn === 'slice' && a.length >= 2) return `${recv(0)}.slice(${a.slice(1).map((_, i) => arg(i + 1)).join(', ')})`;
   if (fn === 'round' && a.length === 1) return `${recv(0)}.round()`;
+  if ((fn === 'list' || fn === 'array') && a.length >= 1) return `[${a.map((_, i) => arg(i)).join(', ')}]`;
+  if (fn === 'elink' && (a.length === 1 || a.length === 2)) return `link(${a.map((_, i) => arg(i)).join(', ')})`;
+  if (fn === 'firstvalue' && a.length === 1) return `${recv(0)}.filter(value != null)[0]`;
+  if (fn === 'ldefault' && a.length === 2) {
+    // default() without going into lists: a missing value gets the default, a list stays as it is
+    const x = emitExpr(a[0], ctx);
+    return `if(${x} == null, ${arg(1)}, ${x})`;
+  }
+  if (fn === 'containsword' && a.length === 2) {
+    if (a[1].k !== 'str') return ctx.fail('containsword() with a word that is not written in the query');
+    const word = a[1].v.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
+    if (/\P{ASCII}/u.test(word)) ctx.warn('containsword() with a word that has accents or non-Latin letters: Bases finds word edges only around a-z, 0-9 and _');
+    if (isNoteRef(recv(0))) ctx.warn('containsword() on a property that holds a list: Dataview checks each item, Bases needs text there');
+    return `/\\b${word}\\b/i.matches(${arg(0)})`;
+  }
+  if (fn === 'embed' && a.length >= 1 && a.length <= 2) {
+    ctx.warn('embed() becomes image(): Bases shows an embedded image, but not an embedded note');
+    const src = a[0].k === 'call' && a[0].fn.toLowerCase() === 'link' && a[0].args.length === 1 ? a[0].args[0] : a[0];
+    return `image(${emitExpr(src, ctx)})`;
+  }
   if (NO_EQUIVALENT[fn]) return ctx.fail(NO_EQUIVALENT[fn]);
   if (fn === 'lower' && a.length === 1) return `${recv(0)}.lower()`;
   const m = METHODS[fn];
@@ -498,7 +566,7 @@ function emitCall(e: Extract<Expr, { k: 'call' }>, ctx: Ctx): string {
 
 /** Dataview's contains() is case-sensitive on text; Bases ignores case there (and on file names, paths and folders). */
 function caseWarning(recvText: string, needle: Expr, ctx: Ctx): void {
-  if (/^file\.(tags|links|backlinks)$/.test(recvText)) return;
+  if (/^file\.(tags|links|backlinks)$/.test(recvText) || isLinkExpr(needle)) return;
   // no letter that changes with case: both find the same text
   if (needle.k === 'str' && needle.v.toLowerCase() === needle.v.toUpperCase()) return;
   if (needle.k === 'num' || needle.k === 'bool' || needle.k === 'link' || needle.k === 'null') return;
@@ -585,6 +653,32 @@ function sourceFilter(s: Source, ctx: Ctx): Filter | undefined {
   }
 }
 
+const KEEP = 'or keep this query in Dataview';
+/** What to do about a query that cannot be converted, one line for a reason given by convertQuery(). */
+export function adviceFor(reason: string): string {
+  const r = reason.toLowerCase();
+  if (r.startsWith('could not read')) return 'Check that the query runs in Dataview, fix it and convert again';
+  if (r.startsWith('task')) return `Show the notes instead with LIST FROM … WHERE … and convert that, ${KEEP}: Bases lists notes, not tasks`;
+  if (r.startsWith('calendar')) return `Rewrite it as TABLE <date> FROM … SORT <date> DESC and convert that, ${KEEP}`;
+  if (r.startsWith('flatten')) return `Remove the FLATTEN line: Bases then shows the whole list in one cell per note, ${KEEP}`;
+  if (r.startsWith('dataviewjs')) return `Rewrite a simple dv.table() or dv.list() as a TABLE or LIST query and convert that, ${KEEP}`;
+  if (/needs obsidian (\S+)/.test(r)) return `Update Obsidian to ${/needs obsidian (\S+)/.exec(r)?.[1] ?? 'the newest version'} and convert again`;
+  if (r.includes('rows')) return `Remove that column: Bases already lists the notes of each group under its heading, ${KEEP}`;
+  if (r.includes('upper()')) return `Use lower() or title() instead, or show the property as it is, ${KEEP}`;
+  if (r.startsWith('date(sow') || r.startsWith('date(eow')) return `Use date(today) - dur(7 days) for the last seven days, ${KEEP}`;
+  if (r.startsWith('date() with a format')) return `Store the date as YYYY-MM-DD in the property, ${KEEP}`;
+  if (r.startsWith('file.tasks') || r.startsWith('file.lists')) return `Keep this query in Dataview, or count with a property you fill in yourself`;
+  if (r.includes('written in the query') || r.includes('computed')) return `Write that value directly in the query (for example "MM-dd" or 10) and convert again, ${KEEP}`;
+  const fn = /the function (\w+)\(\)/.exec(reason)?.[1];
+  if (fn) return `Remove ${fn}() from the query and convert again, ${KEEP}`;
+  return `Rebuild that part by hand in the base after converting the rest, ${KEEP}`;
+}
+
+/** The conversion with one line of advice per reason. */
+function withAdvice(c: Conversion): Conversion {
+  return c.status === 'none' ? { ...c, advice: c.reasons.map(adviceFor) } : c;
+}
+
 export interface ConvertOptions {
   /** Names of inline fields (key:: value) found in the vault, normalised with normalizeName. */
   inlineFields?: Set<string>;
@@ -609,6 +703,10 @@ function groupAggregate(e: Expr, ctx: Ctx): { fn: string; prop?: string; summary
 }
 
 export function convertQuery(src: string, opts: ConvertOptions = {}): Conversion {
+  return withAdvice(convertDql(src, opts));
+}
+
+function convertDql(src: string, opts: ConvertOptions): Conversion {
   const base: Conversion = { type: 'UNKNOWN', status: 'none', reasons: [], warnings: [] };
   let query: Query;
   try {
@@ -619,7 +717,7 @@ export function convertQuery(src: string, opts: ConvertOptions = {}): Conversion
   }
   base.type = query.type;
   if (query.type === 'TASK') return { ...base, reasons: ['TASK queries list tasks, and Bases lists notes'] };
-  if (query.type === 'CALENDAR') return { ...base, reasons: ['CALENDAR queries have no equivalent in Bases'] };
+  if (query.type === 'CALENDAR') return { ...base, reasons: ['CALENDAR queries have no equivalent in Bases, which has no calendar view'] };
 
   const ctx = new Ctx();
   if (opts.inlineFields) ctx.inline = opts.inlineFields;

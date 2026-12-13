@@ -1,5 +1,5 @@
 // Finds Dataview blocks in note text, converts them, and builds the vault report. Pure: no `obsidian` import.
-import { convertQuery, normalizeName } from './convert.ts';
+import { adviceFor, convertQuery, normalizeName } from './convert.ts';
 import type { Conversion, ConvertOptions } from './convert.ts';
 import { parseFields } from './fields.ts';
 
@@ -75,7 +75,8 @@ export function countInline(text: string): number {
 
 export function convertBlock(block: Block, opts?: ConvertOptions): Conversion {
   if (block.lang === 'dataviewjs') {
-    return { type: 'DATAVIEWJS', status: 'none', reasons: ['dataviewjs blocks run JavaScript, which Bases cannot express'], warnings: [] };
+    const reasons = ['dataviewjs blocks run JavaScript, which Bases cannot express'];
+    return { type: 'DATAVIEWJS', status: 'none', reasons, warnings: [], advice: reasons.map(adviceFor) };
   }
   return convertQuery(block.body, opts);
 }
@@ -115,12 +116,17 @@ export interface FileScan {
   fields: number;
 }
 
+/** Each reason followed by what to do about it. */
+export function withWhatToDo(c: Conversion): string[] {
+  return c.reasons.map((r, i) => (c.advice?.[i] ? `${r} (what to do: ${c.advice[i]})` : r));
+}
+
 export function scanText(path: string, text: string, opts?: ConvertOptions): FileScan | undefined {
   const hasFields = text.includes('::') && parseFields(text).fields.length;
   if (!/dataview|`\$?=/i.test(text) && !hasFields) return undefined;
   const entries = findBlocks(text).map((b) => {
     const c = convertBlock(b, opts);
-    return { line: b.start + 1, type: c.type, status: c.status, notes: c.status === 'none' ? c.reasons : c.warnings };
+    return { line: b.start + 1, type: c.type, status: c.status, notes: c.status === 'none' ? withWhatToDo(c) : c.warnings };
   });
   const inline = countInline(text);
   const fields = hasFields ? parseFields(text).fields.length : 0;

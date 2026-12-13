@@ -341,7 +341,7 @@ export default class DataviewToBases extends Plugin {
       this.result(
         only.lines
           ? `Converted to Bases.${only.conversion.warnings.length ? ' ' + only.conversion.warnings.join(' ') : ''}`
-          : `Not converted: ${only.conversion.reasons.join('; ')}.`,
+          : `Not converted: ${only.conversion.reasons.join('; ')}.${only.conversion.advice?.length ? ` What to do: ${only.conversion.advice[0]}.` : ''}`,
         only.lines ? 6000 : 10000,
         [only.conversion.status],
       );

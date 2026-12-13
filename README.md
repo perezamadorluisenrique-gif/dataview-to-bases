@@ -70,27 +70,33 @@ views:
 
 ## What converts
 
+Try it without installing anything: the [online converter](https://perezamadorluisenrique-gif.github.io/catalog/dataview-to-bases/demo/) runs this plugin's converter in your browser (also [in Spanish](https://perezamadorluisenrique-gif.github.io/catalog/es/dataview-to-bases/demo/)).
+
+**Coverage.** A bank of 60 real-world queries lives in `tests/fixtures/corpus.json`: 50 of them can be written in Bases (checked against the [Bases help](https://help.obsidian.md/bases/functions)), and all 50 convert (36 exactly, 14 with a note on what to check). The other 10 (tasks, calendars, `FLATTEN` and the like) are reported as not convertible, each with the reason and what to do. `npm run coverage` prints the table, and a test fails if coverage drops below 85 %.
+
 - `TABLE` (with `AS` aliases and `WITHOUT ID`) becomes a table view; `LIST` becomes a list view.
-- `FROM` with folders, files, `#tags`, `[[links]]` (notes that link to it), `[[]]` (notes that link to this one), and `and`, `or`, `-`/`!` and parentheses.
+- `FROM` with folders, files, `#tags`, `[[links]]` (notes that link to it), `[[]]` (notes that link to this one), `incoming([[…]])`, `outgoing([[…]])`, and `and`, `or`, `-`/`!` and parentheses.
 - `WHERE` with comparisons, `and`/`or`/`!`, `= null` and dates (`date(today)`, `date(now)`, `dur(7 days)`, date plus or minus a duration).
 - Functions, in `WHERE`, in columns and in `SORT`:
-  - Text: `lower`, `replace`, `regextest`, `regexmatch`, `regexreplace`, `split`, `join`, `startswith`, `endswith`, `substring`, `truncate`, `padleft`, `padright`, `length`, `contains`, `icontains`, `string`.
+  - Text: `containsword` (with the word written in the query), `lower`, `replace`, `regextest`, `regexmatch`, `regexreplace`, `split`, `join`, `startswith`, `endswith`, `substring`, `truncate`, `padleft`, `padright`, `length`, `contains`, `icontains`, `string`.
   - Numbers: `round`, `trunc`, `floor`, `ceil`, `abs`, `min`, `max`, `number`.
-  - Lists: `sum`, `average`, `min` and `max` of a list, `map`, `filter`, `any`, `all`, `none` (with a lambda such as `(h) => h > 8`, or without one), `nonnull`, `contains`, `econtains`, `reverse`, `sort`, `unique`, `flat`, `slice`, `length`.
-  - Others: `typeof(x) = "number"` (any Dataview type name), `choice`, `default`, `date`, `dur`, `dateformat`, `striptime`, `link`.
+  - Lists: `list` (or `array`), `firstvalue`, `ldefault`, `sum`, `average`, `min` and `max` of a list, `map`, `filter`, `any`, `all`, `none` (with a lambda such as `(h) => h > 8`, or without one), `nonnull`, `contains`, `econtains`, `reverse`, `sort`, `unique`, `flat`, `slice`, `length`.
+  - Others: `typeof(x) = "number"` (any Dataview type name), `choice`, `default`, `date`, `dur` (also of a property, as `duration()`), `dateformat`, `striptime`, `link`, `elink`, `embed` (as `image()`), `meta(…).path`.
+  - Date fields: `year`, `month`, `day`, `hour`, `minute`, `second`, and `weekday`, `week`, `weekyear` and `quarter` (as a number read from `format()`).
 - A regular expression in `regextest`, `regexmatch`, `regexreplace` or `split` must be written in the query (`regexmatch("\d{4}", year)`), because Bases needs it as a `/…/` pattern.
 - `sum`, `min` and `max` of a list need Obsidian 1.11 or newer; on an older version those queries are reported as not convertible.
 - `SORT` with several keys, `LIMIT` with a number, `GROUP BY` one field.
-- `file.name`, `file.link`, `file.path`, `file.folder`, `file.ext`, `file.size`, `file.ctime`, `file.mtime`, `file.cday`, `file.mday`, `file.tags`, `file.outlinks`, `file.inlinks` and `this.file.*`.
+- `file.name`, `file.link`, `file.path`, `file.folder`, `file.ext`, `file.size`, `file.ctime`, `file.mtime`, `file.cday`, `file.mday`, `file.day`, `file.tags`, `file.outlinks`, `file.inlinks`, `file.frontmatter` and `this.file.*`.
+- `GROUP BY` with `length(rows)`, `sum(rows.x)`, `average`, `min` and `max` of a field: they become the group's summary in Bases.
 - Columns that are not plain properties become formulas, named after what they were.
 
 ## What does not convert
 
-Left unchanged, with the reason in the notice or the report:
+Left unchanged, with the reason and what to do in the notice or the report (for example, for `FLATTEN`: remove that line and Bases shows the whole list in one cell per note):
 
 - `TASK` and `CALENDAR` queries, `dataviewjs` blocks and inline `= …` queries.
-- `FLATTEN`, and `FROM outgoing(…)` or `csv(…)` sources.
-- Functions Bases has no equivalent for: `upper` (Bases has `lower` and `title`, but no upper case), `product`, `containsword`, `extract`, `object`, `minby`, `maxby`, `firstvalue`, `display`, `elink`, `embed`, `meta`, `hash`, `localtime`, `durationformat` and `currencyformat`; `file.tasks`, `file.lists`, `file.day`, `file.starred`.
+- `FLATTEN`, and `csv(…)` sources.
+- Functions Bases has no equivalent for: `upper` (Bases has `lower` and `title`, but no upper case), `product`, `extract`, `object`, `minby`, `maxby`, `display`, `hash`, `localtime`, `durationformat` and `currencyformat`, `date()` with a format, `date(sow)` and `date(eow)`, and `meta()` fields other than `path`; `file.tasks`, `file.lists`, `file.starred`.
 - `typeof()` used for anything but a comparison with a type name, a lambda that reads a field of a list item (`(p) => p.file.name`) or the item of an outer lambda, `sort()` with a key, and `sum`, `length`, `map` and the like over the `rows` of a `GROUP BY`.
 - `truncate`, `padleft` and `padright` with a length that is not a number written in the query, and a regular expression that is not written in the query.
 
@@ -107,6 +113,10 @@ A query is reported as **partly** convertible when the result may not match Data
 - **`round(x, 2)`.** For a negative number exactly halfway, Dataview rounds away from zero (`-1.25` to `-1.3`) and Bases toward it (`-1.2`). `round(x)` converts exactly.
 - **`substring()`** with positions that are computed, negative or reversed: Bases uses `slice()`, which counts negative positions from the end and does not swap them.
 - **`split()`** with a separator that is not written in the query (Dataview reads it as a regular expression, Bases as plain text), or with a group `(…)` in the pattern.
+- **`embed()`** becomes `image()`: an embedded image shows, an embedded note does not.
+- **`dur()` of a property** becomes `duration()`, which reads `3 days` or `3d` but not every way Dataview writes a duration.
+- **Text that builds a link** (`"[[" + file.path + "]]"`) shows as plain text in Bases; `link(path, display)` gives a link you can click.
+- **`.days`, `.years` and the like of the time between two dates**: Bases shows durations its own way, so check that column.
 - **`GROUP BY`.** Dataview shows one row per group; Bases lists every note under its group heading.
 - **`this.field`.** Properties of the current page are mapped to `this.note.field`; check the result.
 - **Property spelling.** Dataview matches `Due Date` as `due-date`. Bases uses the property name exactly as written in the query, so names with a hyphen or a space are reported as partly and converted to a formula that reads the name as written.
