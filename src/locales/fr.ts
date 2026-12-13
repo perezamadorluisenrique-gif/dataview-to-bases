@@ -1,0 +1,76 @@
+import type { Messages } from '../i18n.ts';
+
+const fr: Messages = {
+  'command.convertAtCursor': 'Convertir la requête Dataview du curseur en Bases',
+  'command.convertAll': 'Convertir toutes les requêtes Dataview de cette note',
+  'command.scanVault': 'Analyser le coffre à la recherche de requêtes Dataview',
+  'command.moveNote': 'Déplacer les champs en ligne de cette note vers les propriétés',
+  'command.moveVault': 'Déplacer les champs en ligne du coffre vers les propriétés…',
+  'command.undoMove': 'Annuler le dernier déplacement de champs en ligne',
+
+  'unit.field.one': '{count} champ',
+  'unit.field.other': '{count} champs',
+  'unit.property.one': '{count} propriété',
+  'unit.property.other': '{count} propriétés',
+  'unit.note.one': '{count} note',
+  'unit.note.other': '{count} notes',
+  'unit.conflict.one': '{count} conflit',
+  'unit.conflict.other': '{count} conflits',
+
+  'move.none': 'Aucun champ en ligne dans cette note.',
+  'move.noneMovable': 'Aucun champ en ligne n’a pu être déplacé ({reason}).',
+  'move.done': '{fields} déplacé(s) vers les propriétés.',
+  'move.conflicts.one': '{count} propriété a été laissée telle quelle car la note a déjà une valeur différente ({names}).',
+  'move.conflicts.other': '{count} propriétés ont été laissées telles quelles car la note a déjà une valeur différente ({names}).',
+  'move.changed': 'La note a changé pendant la mise à jour, les champs ont donc été laissés dans le texte.',
+  'move.undoHint': 'Lancez « {command} » pour annuler.',
+
+  'vault.none': 'Aucun champ en ligne trouvé dans le coffre.',
+  'vault.moved': '{props} déplacée(s) dans {notes}.',
+  'vault.conflicts': '{conflicts} laissé(s) tel(s) quel(s).',
+  'vault.errors': '{notes} n’ont pas pu être entièrement mis à jour.',
+
+  'undo.none': 'Aucun déplacement à annuler.',
+  'undo.restored': '{notes} restauré(s).',
+  'undo.edited.one': '{count} note a été modifiée depuis et reste telle quelle.',
+  'undo.edited.other': '{count} notes ont été modifiées depuis et restent telles quelles.',
+  'undo.missing.one': '{count} note a disparu ou a été renommée.',
+  'undo.missing.other': '{count} notes ont disparu ou ont été renommées.',
+
+  'convert.noCursor': 'Le curseur n’est pas dans une requête Dataview.',
+  'convert.noQueries': 'Aucune requête Dataview dans cette note.',
+  'convert.converted': 'Convertie en Bases.',
+  'convert.notConverted': 'Non convertie : {reasons}.',
+  'convert.whatToDo': 'Que faire : {advice}.',
+  'convert.summary': '{done} requêtes sur {total} converties.',
+  'convert.skipped': '{count} laissées inchangées (première raison : {reason}). Lancez l’analyse du coffre pour les détails.',
+  'scan.done': '{count} notes analysées. Rapport : {path}',
+
+  'hint.line': 'Avant de basculer, Dataview to Bases Pro exécute chaque requête convertie dans Dataview et dans Bases, liste celles qui diffèrent et corrige les types de propriété mélangés.',
+  'hint.more': 'En savoir plus',
+  'hint.off': 'Ne plus afficher',
+
+  'modal.title': 'Déplacer les champs en ligne vers les propriétés',
+  'modal.found.one': '{count} note contient des champs en ligne.',
+  'modal.found.other': '{count} notes contiennent des champs en ligne.',
+  'modal.addable': 'Il est possible d’ajouter {props}. Rien n’est écrasé, et vous pourrez annuler le déplacement ensuite.',
+  'modal.showing': 'Affichage des {count} premières notes. Relancez la commande après celle-ci pour voir le reste.',
+  'modal.fieldsStay': 'Les champs placés dans une phrase restent toujours dans le texte.',
+  'modal.apply': 'Déplacer les champs de {notes}',
+  'modal.cancel': 'Annuler',
+  'row.line': 'ligne {lines}',
+  'row.same': '{property} : a déjà cette valeur ({at})',
+  'row.conflict': '{property} : {existing} conservé, pas {value}. Laissé dans le texte ({at})',
+  'row.skipped': '{key}:: ignoré, {reason} (ligne {line})',
+
+  'settings.keepOriginal.name': 'Conserver la requête d’origine',
+  'settings.keepOriginal.desc': 'Laisse la requête Dataview sous le nouveau bloc, dans un commentaire visible uniquement en édition.',
+  'settings.removeFields.name': 'Retirer les champs du texte',
+  'settings.removeFields.desc': 'Lors du déplacement de champs en ligne vers les propriétés, retire de la note les lignes comme « status:: done ». Les champs placés dans une phrase, comme [status:: done], restent toujours dans le texte et sont seulement copiés.',
+  'settings.proHints.name': 'Afficher les conseils Pro',
+  'settings.proHints.desc': 'De temps en temps, une ligne sur Dataview to Bases Pro (payant) là où elle peut aider, au plus une fois tous les 14 jours par endroit. Texte fixe : pas de réseau, pas de suivi.',
+  'settings.reportPath.name': 'Note du rapport',
+  'settings.reportPath.desc': 'L’emplacement où l’analyse du coffre écrit son rapport. La note est remplacée à chaque analyse.',
+};
+
+export default fr;

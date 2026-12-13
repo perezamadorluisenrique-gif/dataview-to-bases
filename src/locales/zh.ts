@@ -1,0 +1,76 @@
+import type { Messages } from '../i18n.ts';
+
+const zh: Messages = {
+  'command.convertAtCursor': '将光标处的 Dataview 查询转换为 Bases',
+  'command.convertAll': '转换此笔记中的所有 Dataview 查询',
+  'command.scanVault': '扫描仓库中的 Dataview 查询',
+  'command.moveNote': '将此笔记中的行内字段移到属性',
+  'command.moveVault': '将仓库中的行内字段移到属性…',
+  'command.undoMove': '撤销上一次行内字段的移动',
+
+  'unit.field.one': '{count} 个字段',
+  'unit.field.other': '{count} 个字段',
+  'unit.property.one': '{count} 个属性',
+  'unit.property.other': '{count} 个属性',
+  'unit.note.one': '{count} 篇笔记',
+  'unit.note.other': '{count} 篇笔记',
+  'unit.conflict.one': '{count} 个冲突',
+  'unit.conflict.other': '{count} 个冲突',
+
+  'move.none': '此笔记中没有行内字段。',
+  'move.noneMovable': '没有可移动的行内字段（{reason}）。',
+  'move.done': '已将 {fields} 移到属性。',
+  'move.conflicts.one': '有 {count} 个属性保持原样，因为笔记中已有不同的值（{names}）。',
+  'move.conflicts.other': '有 {count} 个属性保持原样，因为笔记中已有不同的值（{names}）。',
+  'move.changed': '更新过程中笔记发生了变化，因此字段保留在正文中。',
+  'move.undoHint': '运行“{command}”即可还原。',
+
+  'vault.none': '仓库中没有找到行内字段。',
+  'vault.moved': '已在 {notes}中移动 {props}。',
+  'vault.conflicts': '{conflicts}保持原样。',
+  'vault.errors': '{notes}未能完全更新。',
+
+  'undo.none': '没有可撤销的移动。',
+  'undo.restored': '已还原 {notes}。',
+  'undo.edited.one': '有 {count} 篇笔记在此之后被编辑过，保持现状。',
+  'undo.edited.other': '有 {count} 篇笔记在此之后被编辑过，保持现状。',
+  'undo.missing.one': '有 {count} 篇笔记已被删除或重命名。',
+  'undo.missing.other': '有 {count} 篇笔记已被删除或重命名。',
+
+  'convert.noCursor': '光标不在 Dataview 查询内。',
+  'convert.noQueries': '此笔记中没有 Dataview 查询。',
+  'convert.converted': '已转换为 Bases。',
+  'convert.notConverted': '未转换：{reasons}。',
+  'convert.whatToDo': '建议：{advice}。',
+  'convert.summary': '已转换 {total} 个查询中的 {done} 个。',
+  'convert.skipped': '有 {count} 个保持不变（第一个原因：{reason}）。运行仓库扫描可查看详情。',
+  'scan.done': '已扫描 {count} 篇笔记。报告：{path}',
+
+  'hint.line': '在你切换之前，Dataview to Bases Pro 会在 Dataview 和 Bases 中分别运行每个转换后的查询，列出结果不同的查询，并修复混合的属性类型。',
+  'hint.more': '了解更多',
+  'hint.off': '不再显示',
+
+  'modal.title': '将行内字段移到属性',
+  'modal.found.one': '有 {count} 篇笔记含有行内字段。',
+  'modal.found.other': '有 {count} 篇笔记含有行内字段。',
+  'modal.addable': '可添加 {props}。不会覆盖任何内容，之后还可以撤销此次移动。',
+  'modal.showing': '显示前 {count} 篇笔记。完成这次后再运行一次命令即可查看其余的。',
+  'modal.fieldsStay': '句子中的字段始终保留在正文中。',
+  'modal.apply': '移动 {notes}中的字段',
+  'modal.cancel': '取消',
+  'row.line': '第 {lines} 行',
+  'row.same': '{property}：已有此值（{at}）',
+  'row.conflict': '{property}：保留 {existing}，而非 {value}。保留在正文中（{at}）',
+  'row.skipped': '{key}::已跳过，{reason}（第 {line} 行）',
+
+  'settings.keepOriginal.name': '保留原始查询',
+  'settings.keepOriginal.desc': '把 Dataview 查询保留在新代码块下方，放在一条仅在编辑时可见的注释中。',
+  'settings.removeFields.name': '从正文中移除字段',
+  'settings.removeFields.desc': '将行内字段移到属性时，把 "status:: done" 这样的整行从笔记中移除。句子中的字段（如 [status:: done]）始终保留在正文中，只会被复制。',
+  'settings.proHints.name': '显示 Pro 提示',
+  'settings.proHints.desc': '偶尔在合适的地方显示一行关于 Dataview to Bases Pro（付费）的提示，每个位置最多每 14 天一次。固定文字：不联网，不追踪。',
+  'settings.reportPath.name': '报告笔记',
+  'settings.reportPath.desc': '仓库扫描将报告写入的位置。每次扫描都会替换该笔记。',
+};
+
+export default zh;

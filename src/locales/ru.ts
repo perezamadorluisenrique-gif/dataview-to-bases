@@ -1,0 +1,76 @@
+import type { Messages } from '../i18n.ts';
+
+const ru: Messages = {
+  'command.convertAtCursor': 'Преобразовать запрос Dataview под курсором в Bases',
+  'command.convertAll': 'Преобразовать все запросы Dataview в этой заметке',
+  'command.scanVault': 'Найти запросы Dataview в хранилище',
+  'command.moveNote': 'Перенести встроенные поля этой заметки в свойства',
+  'command.moveVault': 'Перенести встроенные поля хранилища в свойства…',
+  'command.undoMove': 'Отменить последний перенос встроенных полей',
+
+  'unit.field.one': 'полей: {count}',
+  'unit.field.other': 'полей: {count}',
+  'unit.property.one': 'свойств: {count}',
+  'unit.property.other': 'свойств: {count}',
+  'unit.note.one': 'заметок: {count}',
+  'unit.note.other': 'заметок: {count}',
+  'unit.conflict.one': 'конфликтов: {count}',
+  'unit.conflict.other': 'конфликтов: {count}',
+
+  'move.none': 'В этой заметке нет встроенных полей.',
+  'move.noneMovable': 'Ни одно встроенное поле не удалось перенести ({reason}).',
+  'move.done': 'Перенесено в свойства — {fields}.',
+  'move.conflicts.one': 'Не тронуто свойств: {count} — в заметке уже другое значение ({names}).',
+  'move.conflicts.other': 'Не тронуто свойств: {count} — в заметке уже другое значение ({names}).',
+  'move.changed': 'Заметка изменилась во время обновления, поэтому поля остались в тексте.',
+  'move.undoHint': 'Чтобы отменить, выполните «{command}».',
+
+  'vault.none': 'В хранилище не найдено встроенных полей.',
+  'vault.moved': 'Перенесено — {props}; {notes}.',
+  'vault.conflicts': 'Не тронуто — {conflicts}.',
+  'vault.errors': 'Не удалось полностью обновить — {notes}.',
+
+  'undo.none': 'Нечего отменять.',
+  'undo.restored': 'Восстановлено — {notes}.',
+  'undo.edited.one': 'Изменено после переноса и не тронуто — заметок: {count}.',
+  'undo.edited.other': 'Изменено после переноса и не тронуто — заметок: {count}.',
+  'undo.missing.one': 'Удалено или переименовано заметок: {count}.',
+  'undo.missing.other': 'Удалено или переименовано заметок: {count}.',
+
+  'convert.noCursor': 'Курсор не находится внутри запроса Dataview.',
+  'convert.noQueries': 'В этой заметке нет запросов Dataview.',
+  'convert.converted': 'Преобразовано в Bases.',
+  'convert.notConverted': 'Не преобразовано: {reasons}.',
+  'convert.whatToDo': 'Что делать: {advice}.',
+  'convert.summary': 'Преобразовано запросов: {done} из {total}.',
+  'convert.skipped': 'Без изменений осталось: {count} (первая причина: {reason}). Подробности даст сканирование хранилища.',
+  'scan.done': 'Просканировано заметок: {count}. Отчёт: {path}',
+
+  'hint.line': 'Перед переходом Dataview to Bases Pro выполняет каждый преобразованный запрос и в Dataview, и в Bases, перечисляет отличающиеся и исправляет смешанные типы свойств.',
+  'hint.more': 'Подробнее',
+  'hint.off': 'Больше не показывать',
+
+  'modal.title': 'Перенос встроенных полей в свойства',
+  'modal.found.one': 'Заметок со встроенными полями: {count}.',
+  'modal.found.other': 'Заметок со встроенными полями: {count}.',
+  'modal.addable': 'Можно добавить — {props}. Ничего не перезаписывается, а перенос можно будет отменить.',
+  'modal.showing': 'Показаны первые заметки: {count}. Запустите команду ещё раз после этой, чтобы увидеть остальные.',
+  'modal.fieldsStay': 'Поля внутри предложения всегда остаются в тексте.',
+  'modal.apply': 'Перенести поля — {notes}',
+  'modal.cancel': 'Отмена',
+  'row.line': 'строка {lines}',
+  'row.same': '{property}: уже имеет это значение ({at})',
+  'row.conflict': '{property}: оставлено {existing}, а не {value}. Осталось в тексте ({at})',
+  'row.skipped': '{key}:: пропущено, {reason} (строка {line})',
+
+  'settings.keepOriginal.name': 'Сохранять исходный запрос',
+  'settings.keepOriginal.desc': 'Оставляет запрос Dataview под новым блоком, в комментарии, который виден только при редактировании.',
+  'settings.removeFields.name': 'Удалять поля из текста',
+  'settings.removeFields.desc': 'При переносе встроенных полей в свойства убирает из заметки строки вида "status:: done". Поля внутри предложения, например [status:: done], всегда остаются в тексте и только копируются.',
+  'settings.proHints.name': 'Показывать подсказки о Pro',
+  'settings.proHints.desc': 'Время от времени — одна строка о Dataview to Bases Pro (платный) там, где она может пригодиться, не чаще раза в 14 дней для каждого места. Фиксированный текст: без сети и без слежки.',
+  'settings.reportPath.name': 'Заметка с отчётом',
+  'settings.reportPath.desc': 'Куда сканирование хранилища записывает отчёт. Заметка заменяется при каждом сканировании.',
+};
+
+export default ru;

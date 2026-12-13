@@ -1,0 +1,76 @@
+import type { Messages } from '../i18n.ts';
+
+const ja: Messages = {
+  'command.convertAtCursor': 'カーソル位置の Dataview クエリを Bases に変換',
+  'command.convertAll': 'このノート内のすべての Dataview クエリを変換',
+  'command.scanVault': '保管庫内の Dataview クエリをスキャン',
+  'command.moveNote': 'このノートのインラインフィールドをプロパティに移す',
+  'command.moveVault': '保管庫のインラインフィールドをプロパティに移す…',
+  'command.undoMove': '直前のインラインフィールドの移動を元に戻す',
+
+  'unit.field.one': '{count} 個のフィールド',
+  'unit.field.other': '{count} 個のフィールド',
+  'unit.property.one': '{count} 個のプロパティ',
+  'unit.property.other': '{count} 個のプロパティ',
+  'unit.note.one': '{count} 件のノート',
+  'unit.note.other': '{count} 件のノート',
+  'unit.conflict.one': '{count} 件の競合',
+  'unit.conflict.other': '{count} 件の競合',
+
+  'move.none': 'このノートにインラインフィールドはありません。',
+  'move.noneMovable': '移せるインラインフィールドはありませんでした（{reason}）。',
+  'move.done': '{fields}をプロパティに移しました。',
+  'move.conflicts.one': '{count} 個のプロパティは、ノートにすでに別の値があるため、そのままにしました（{names}）。',
+  'move.conflicts.other': '{count} 個のプロパティは、ノートにすでに別の値があるため、そのままにしました（{names}）。',
+  'move.changed': '更新中にノートが変更されたため、フィールドは本文に残しました。',
+  'move.undoHint': '元に戻すには「{command}」を実行してください。',
+
+  'vault.none': '保管庫にインラインフィールドは見つかりませんでした。',
+  'vault.moved': '{notes}で{props}を移しました。',
+  'vault.conflicts': '{conflicts}はそのままにしました。',
+  'vault.errors': '{notes}を完全には更新できませんでした。',
+
+  'undo.none': '元に戻せる移動はありません。',
+  'undo.restored': '{notes}を復元しました。',
+  'undo.edited.one': '{count} 件のノートはその後編集されたため、そのままにしました。',
+  'undo.edited.other': '{count} 件のノートはその後編集されたため、そのままにしました。',
+  'undo.missing.one': '{count} 件のノートは削除されたか名前が変わっています。',
+  'undo.missing.other': '{count} 件のノートは削除されたか名前が変わっています。',
+
+  'convert.noCursor': 'カーソルは Dataview クエリの中にありません。',
+  'convert.noQueries': 'このノートに Dataview クエリはありません。',
+  'convert.converted': 'Bases に変換しました。',
+  'convert.notConverted': '変換しませんでした: {reasons}。',
+  'convert.whatToDo': '対処: {advice}。',
+  'convert.summary': '{total} 件中 {done} 件のクエリを変換しました。',
+  'convert.skipped': '{count} 件は変更していません（最初の理由: {reason}）。詳細は保管庫のスキャンで確認できます。',
+  'scan.done': '{count} 件のノートをスキャンしました。レポート: {path}',
+
+  'hint.line': '切り替える前に、Dataview to Bases Pro は変換した各クエリを Dataview と Bases の両方で実行し、結果が異なるものを一覧にして、混在したプロパティの型も修正します。',
+  'hint.more': '詳しく見る',
+  'hint.off': '今後表示しない',
+
+  'modal.title': 'インラインフィールドをプロパティに移す',
+  'modal.found.one': '{count} 件のノートにインラインフィールドがあります。',
+  'modal.found.other': '{count} 件のノートにインラインフィールドがあります。',
+  'modal.addable': '追加できるのは{props}です。上書きされるものはなく、あとで移動を元に戻せます。',
+  'modal.showing': '最初の {count} 件のノートを表示しています。残りはこの移動のあとにもう一度コマンドを実行すると表示されます。',
+  'modal.fieldsStay': '文中にあるフィールドは常に本文に残ります。',
+  'modal.apply': '{notes}のフィールドを移す',
+  'modal.cancel': 'キャンセル',
+  'row.line': '{lines} 行目',
+  'row.same': '{property}: すでにこの値があります（{at}）',
+  'row.conflict': '{property}: {value} ではなく {existing} を維持。本文に残しました（{at}）',
+  'row.skipped': '{key}:: をスキップ、{reason}（{line} 行目）',
+
+  'settings.keepOriginal.name': '元のクエリを残す',
+  'settings.keepOriginal.desc': 'Dataview クエリを新しいブロックの下に、編集中だけ見えるコメントの中に残します。',
+  'settings.removeFields.name': 'フィールドを本文から削除する',
+  'settings.removeFields.desc': 'インラインフィールドをプロパティに移すとき、"status:: done" のような行をノートから取り除きます。文中のフィールド（[status:: done] など）は常に本文に残り、コピーされるだけです。',
+  'settings.proHints.name': 'Pro のヒントを表示',
+  'settings.proHints.desc': 'ときどき、役立つ場面で Dataview to Bases Pro（有料）についての一行を表示します。場所ごとに 14 日に 1 回まで。固定テキストで、通信も追跡もありません。',
+  'settings.reportPath.name': 'レポートのノート',
+  'settings.reportPath.desc': '保管庫のスキャンがレポートを書き込む場所です。スキャンのたびにノートは置き換えられます。',
+};
+
+export default ja;
