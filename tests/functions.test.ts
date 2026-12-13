@@ -104,6 +104,18 @@ const FIXTURES: Fixture[] = [
   { fn: 'date(today) and dur()', dql: 'LIST WHERE due <= date(today) + dur(1 week)', out: "'note.due <= today() + \"1 week\"'", status: 'full' },
   { fn: 'date(now)', dql: 'LIST WHERE file.mtime > date(now) - dur(2 hours)', out: "'file.mtime > now() - \"2 hours\"'", status: 'full' },
   // ---- negation: Bases gives !null = null, Dataview lists the note ----
+  { fn: 'date(today) - dur(property)', dql: 'LIST WHERE start + dur(length) > date(now)', out: "'note.start + duration(note.length) > now()'", status: 'partly', warning: /duration\(\)/ },
+  { fn: 'weekday', dql: 'LIST WHERE file.ctime.weekday = 1', out: "'number(file.ctime.format(\"E\")) == 1'", status: 'full' },
+  { fn: 'week of a date', dql: 'LIST WHERE date(due).week = 5', out: "'number(date(note.due).format(\"W\")) == 5'", status: 'full' },
+  { fn: 'week of a property stays a field', dql: 'LIST WHERE stats.week = 5', out: "'note.stats.week == 5'", status: 'full' },
+  // ---- lists, links and images ----
+  { fn: 'list', dql: 'TABLE WITHOUT ID list(a, b) AS "F"', out: "'[note.a, note.b]'", status: 'full' },
+  { fn: 'array', dql: 'TABLE WITHOUT ID array(1, 2) AS "F"', out: "'[1, 2]'", status: 'full' },
+  { fn: 'firstvalue', dql: 'TABLE WITHOUT ID firstvalue(list(nick, name)) AS "F"', out: "'[note.nick, note.name].filter(value != null)[0]'", status: 'full' },
+  { fn: 'ldefault', dql: 'TABLE WITHOUT ID ldefault(tags, "none") AS "F"', out: "'if(note.tags == null, \"none\", note.tags)'", status: 'full' },
+  { fn: 'elink', dql: 'TABLE WITHOUT ID elink(url, "Open") AS "F"', out: "'link(note.url, \"Open\")'", status: 'full' },
+  { fn: 'embed', dql: 'TABLE WITHOUT ID embed(link(cover)) AS "F"', out: "'image(note.cover)'", status: 'partly', warning: /image\(\)/ },
+  { fn: 'containsword', dql: 'LIST WHERE containsword(file.name, "a.i")', out: "'/\\ba\\.i\\b/i.matches(file.basename)'", status: 'full' },
   { fn: '! (property)', dql: 'LIST WHERE !done', out: "'!note.done.isTruthy()'", status: 'full' },
   { fn: '! (function)', dql: 'LIST WHERE !regextest("x", title)', out: "'!/x/.matches(note.title).isTruthy()'", status: 'full' },
   { fn: '! (equality)', dql: 'LIST WHERE !(status = "done")', out: "'!(note.status == \"done\")'", status: 'full' },
@@ -137,7 +149,9 @@ const NONE: [string, RegExp][] = [
   ['TABLE length(rows.h) FROM #a GROUP BY b', /rows of a group/],
   ['TABLE map(rows.h, (x) => x) FROM #a GROUP BY b', /rows of a group/],
   ['TABLE any(rows.h) FROM #a GROUP BY b', /rows of a group/],
-  ['TABLE firstvalue(xs) FROM #a', /firstvalue\(\)/],
+  ['TABLE hash(xs) FROM #a', /hash\(\)/],
+  ['TABLE date(d, "MM/dd/yyyy") FROM #a', /only dates written as YYYY-MM-DD/],
+  ['LIST WHERE containsword(title, w)', /word that is not written/],
 ];
 for (const [q, re] of NONE) {
   test(`function not convertible: ${q}`, () => {

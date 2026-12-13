@@ -4,6 +4,13 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.6.0
+
+- More queries convert: `list()` and `array()`, `firstvalue`, `ldefault`, `elink`, `containsword`, `embed` (as `image()`), `meta(…).path`, `dur()` of a property, and the date fields `weekday`, `week`, `weekyear` and `quarter`.
+- A query that is not converted now also says what to do about it, in the notice and in the vault report.
+- A bank of 60 real-world queries measures coverage: all 50 that Bases can express convert (`npm run coverage`).
+- `contains(list, this.file.link)` no longer warns about upper and lower case.
+
 ## 0.5.0
 
 - Optional, static Pro tip when a conversion leaves queries behind. Turn it off with Show Pro tips.
