@@ -1,5 +1,27 @@
 # Dataview to Bases
 
+Your notes are full of Dataview queries, and Obsidian now has its own tables. Move them over in one step, without rewriting them by hand.
+
+[![Install free](https://raw.githubusercontent.com/perezamadorluisenrique-gif/dataview-to-bases/main/docs/install-free.svg)](https://obsidian.md/plugins?id=dataview-to-bases)
+
+![A Dataview query in a note is converted with one command into a live Bases table with the same books and ratings](https://raw.githubusercontent.com/perezamadorluisenrique-gif/dataview-to-bases/main/docs/cover.gif)
+
+Free and open source, on desktop and mobile. It tells you which queries can move and which can't, and nothing changes until you say so.
+
+## Dataview to Bases Pro: the whole vault, in one go
+
+[![A window listing 24 notes with 47 Dataview queries, with a switch for each note to convert](https://raw.githubusercontent.com/perezamadorluisenrique-gif/dataview-to-bases/main/docs/pro.png)](https://plugins.bolsterfy.com/plugins/dataview-to-bases-pro?ref=readme-dataview-to-bases)
+
+- **Convert every note at once.** See the list first, leave out what you want; one command puts it all back.
+- **Check the result.** It runs each query in Dataview and in Bases, and lists the ones that differ.
+- **Simple `dataviewjs` too**, and repeated queries become one shared `.base` file.
+
+[![See Dataview to Bases Pro](https://raw.githubusercontent.com/perezamadorluisenrique-gif/dataview-to-bases/main/docs/see-pro.svg)](https://plugins.bolsterfy.com/plugins/dataview-to-bases-pro?ref=readme-dataview-to-bases)
+
+**$19, one-time payment.** No subscription: it is yours to keep on up to 3 devices, with a year of updates. For Obsidian on a computer. It adds to the free plugin, so install that one first.
+
+## How it works
+
 Convert Dataview queries into Bases blocks, and see which queries in your vault can be converted. A migration helper for people moving off Dataview, which has had no release in over a year, to the Bases core feature.
 
 ![Before: a dataview TABLE query in a note. After: the same query converted to a Bases block that shows a table of four books with their ratings](https://raw.githubusercontent.com/perezamadorluisenrique-gif/dataview-to-bases/main/docs/convert.png)
@@ -7,8 +29,6 @@ Convert Dataview queries into Bases blocks, and see which queries in your vault 
 It also moves Dataview inline fields (`status:: done`) into properties, so Bases can see them.
 
 It converts the common queries (`TABLE`, `LIST`, `FROM`, `WHERE`, `SORT`, `LIMIT`, `GROUP BY`) and tells you plainly why it leaves the rest alone. It never converts anything on its own, and the vault scan never edits a note.
-
-**Interface languages:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) and Русский, following Obsidian's language setting. A translation that reads wrong? [Open an issue](https://github.com/perezamadorluisenrique-gif/dataview-to-bases/issues/new/choose) with the text and what it should say.
 
 ## Commands
 
@@ -143,13 +163,15 @@ The converted block is what Bases reads, so you can edit it after converting, an
 
 ## Pro
 
-[Dataview to Bases Pro](https://perezamadorluisenrique-gif.github.io/pro/dataview-to-bases/) is an optional paid companion (one-time payment) for moving a whole vault: it converts every note in one go with a preview and undo, runs each converted query in both Dataview and Bases and lists the ones that differ, fixes mixed property types, and writes a migration report. Everything described above stays free in this plugin, and this plugin never needs Pro.
+[Dataview to Bases Pro](https://plugins.bolsterfy.com/plugins/dataview-to-bases-pro?ref=readme-dataview-to-bases) is an optional paid companion (one-time payment) for moving a whole vault: it converts every note in one go with a preview and undo, runs each converted query in both Dataview and Bases and lists the ones that differ, fixes mixed property types, and writes a migration report. Everything described above stays free in this plugin, and this plugin never needs Pro.
 
 **Pro tips (static, inside this plugin only).** Dataview to Bases shows a one-line tip about Dataview to Bases Pro in one place: in the notice that **Convert Dataview query at cursor**, **Convert all Dataview queries in this note** and **Scan vault for Dataview queries** already show, and only when at least one query was left unconverted or converted only partly. It appears at most once every 14 days. The text is fixed and ships with the plugin: nothing is loaded from the internet, nothing is counted or sent, and **Learn more** only opens the Pro page in your browser. **Don't show again** on the tip, or the **Show Pro tips** setting, turns it off for good.
 
 ## Installation
 
 In Obsidian, open **Settings → Community plugins → Browse** and search for "Dataview to Bases".
+
+**Interface languages:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) and Русский, following Obsidian's language setting. A translation that reads wrong? [Open an issue](https://github.com/perezamadorluisenrique-gif/dataview-to-bases/issues/new/choose) with the text and what it should say.
 
 ## More plugins by Siulved54
 

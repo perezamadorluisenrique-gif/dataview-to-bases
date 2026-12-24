@@ -1,7 +1,7 @@
 {
   "name": "dataview-to-bases",
-  "version": "0.7.0",
-  "description": "Dataview to Bases for Obsidian - Convert Dataview queries into Bases blocks, and report which queries in your vault can be converted.",
+  "version": "0.7.1",
+  "description": "Convert Dataview queries into native Bases tables in one step, and see which ones in your vault can move. Undo brings the original back.",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",
