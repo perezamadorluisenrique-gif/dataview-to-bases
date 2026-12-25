@@ -1,7 +1,7 @@
 {
   "id": "dataview-to-bases",
   "name": "Dataview to Bases",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "minAppVersion": "1.10.0",
   "description": "Convert Dataview queries into native Bases tables in one step, and see which ones in your vault can move. Undo brings the original back.",
   "author": "Siulved54",
